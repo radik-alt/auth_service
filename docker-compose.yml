@@ -1,4 +1,57 @@
+# Общая часть для узлов Garage (YAML-anchor): подключается через <<: *garage-node
+x-garage-node: &garage-node
+  image: dxflrs/garage:v2.5.0
+  environment:
+    # ${VAR:?msg} — compose упадёт с ошибкой, если переменной нет в .env
+    GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?set GARAGE_RPC_SECRET in .env}
+    GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?set GARAGE_ADMIN_TOKEN in .env}
+  healthcheck:
+    # В образе нет shell/curl — проверяем самим бинарником garage
+    test: ["CMD", "/garage", "status"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+  restart: unless-stopped
+  # Порты узлов наружу НЕ публикуем: снаружи ходим только через garage-lb
+
 services:
+  garage1:
+    <<: *garage-node
+    hostname: garage1
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage1-meta:/var/lib/garage/meta
+      - garage1-data:/var/lib/garage/data
+
+  garage2:
+    <<: *garage-node
+    hostname: garage2
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage2-meta:/var/lib/garage/meta
+      - garage2-data:/var/lib/garage/data
+
+  garage3:
+    <<: *garage-node
+    hostname: garage3
+    volumes:
+      - ./garage/garage.toml:/etc/garage.toml:ro
+      - garage3-meta:/var/lib/garage/meta
+      - garage3-data:/var/lib/garage/data
+
+  # Единая точка входа в S3: localhost:3900 → nginx → garage1..3
+  garage-lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/garage.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "3900:3900"
+    depends_on:
+      - garage1
+      - garage2
+      - garage3
+    restart: unless-stopped
+
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
@@ -86,3 +139,9 @@ services:
 volumes:
   redis-data:
   postgres-data:
+  garage1-meta:
+  garage1-data:
+  garage2-meta:
+  garage2-data:
+  garage3-meta:
+  garage3-data:
