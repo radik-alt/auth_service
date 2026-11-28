@@ -77,14 +77,102 @@ func (UserStatus) EnumDescriptor() ([]byte, []int) {
 	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{0}
 }
 
+type UploadAvatarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Chunk         []byte                 `protobuf:"bytes,1,opt,name=chunk,proto3" json:"chunk,omitempty"` // кусок файла, до 64 КБ
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadAvatarRequest) Reset() {
+	*x = UploadAvatarRequest{}
+	mi := &file_pkg_user_v1_user_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadAvatarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadAvatarRequest) ProtoMessage() {}
+
+func (x *UploadAvatarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_user_v1_user_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadAvatarRequest.ProtoReflect.Descriptor instead.
+func (*UploadAvatarRequest) Descriptor() ([]byte, []int) {
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *UploadAvatarRequest) GetChunk() []byte {
+	if x != nil {
+		return x.Chunk
+	}
+	return nil
+}
+
+type DeleteAvatarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // UUID, должен совпадать с caller
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAvatarRequest) Reset() {
+	*x = DeleteAvatarRequest{}
+	mi := &file_pkg_user_v1_user_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAvatarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAvatarRequest) ProtoMessage() {}
+
+func (x *DeleteAvatarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_pkg_user_v1_user_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAvatarRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAvatarRequest) Descriptor() ([]byte, []int) {
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *DeleteAvatarRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
 // Пароль и его хеш никогда не отдаются наружу.
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // UUID, output only
 	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
 	Username      string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
-	Phone         *string                `protobuf:"bytes,4,opt,name=phone,proto3,oneof" json:"phone,omitempty"` // E.164, например +79991234567
-	AvatarUrl     string                 `protobuf:"bytes,5,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	Phone         *string                `protobuf:"bytes,4,opt,name=phone,proto3,oneof" json:"phone,omitempty"`                    // E.164, например +79991234567
+	AvatarUrl     string                 `protobuf:"bytes,5,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"` // output only
 	Bio           string                 `protobuf:"bytes,6,opt,name=bio,proto3" json:"bio,omitempty"`
 	Status        UserStatus             `protobuf:"varint,7,opt,name=status,proto3,enum=user.v1.UserStatus" json:"status,omitempty"`            // output only
 	EmailVerified bool                   `protobuf:"varint,8,opt,name=email_verified,json=emailVerified,proto3" json:"email_verified,omitempty"` // output only
@@ -96,7 +184,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[0]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -108,7 +196,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[0]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -121,7 +209,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{0}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *User) GetUserId() string {
@@ -206,7 +294,7 @@ type CreateUserRequest struct {
 
 func (x *CreateUserRequest) Reset() {
 	*x = CreateUserRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[1]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -218,7 +306,7 @@ func (x *CreateUserRequest) String() string {
 func (*CreateUserRequest) ProtoMessage() {}
 
 func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[1]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -231,7 +319,7 @@ func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserRequest.ProtoReflect.Descriptor instead.
 func (*CreateUserRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{1}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CreateUserRequest) GetEmail() string {
@@ -271,7 +359,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[2]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -283,7 +371,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[2]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -296,7 +384,7 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{2}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetUserRequest) GetUserId() string {
@@ -319,7 +407,7 @@ type UpdateUserRequest struct {
 
 func (x *UpdateUserRequest) Reset() {
 	*x = UpdateUserRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[3]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -331,7 +419,7 @@ func (x *UpdateUserRequest) String() string {
 func (*UpdateUserRequest) ProtoMessage() {}
 
 func (x *UpdateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[3]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -344,7 +432,7 @@ func (x *UpdateUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserRequest.ProtoReflect.Descriptor instead.
 func (*UpdateUserRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{3}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *UpdateUserRequest) GetUser() *User {
@@ -370,7 +458,7 @@ type DeleteUserRequest struct {
 
 func (x *DeleteUserRequest) Reset() {
 	*x = DeleteUserRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[4]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -382,7 +470,7 @@ func (x *DeleteUserRequest) String() string {
 func (*DeleteUserRequest) ProtoMessage() {}
 
 func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[4]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -395,7 +483,7 @@ func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{4}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeleteUserRequest) GetUserId() string {
@@ -416,7 +504,7 @@ type ChangePasswordRequest struct {
 
 func (x *ChangePasswordRequest) Reset() {
 	*x = ChangePasswordRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[5]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -428,7 +516,7 @@ func (x *ChangePasswordRequest) String() string {
 func (*ChangePasswordRequest) ProtoMessage() {}
 
 func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[5]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -441,7 +529,7 @@ func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
 func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{5}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ChangePasswordRequest) GetUserId() string {
@@ -475,7 +563,7 @@ type VerifyCredentialsRequest struct {
 
 func (x *VerifyCredentialsRequest) Reset() {
 	*x = VerifyCredentialsRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[6]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -487,7 +575,7 @@ func (x *VerifyCredentialsRequest) String() string {
 func (*VerifyCredentialsRequest) ProtoMessage() {}
 
 func (x *VerifyCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[6]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -500,7 +588,7 @@ func (x *VerifyCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*VerifyCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{6}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *VerifyCredentialsRequest) GetEmail() string {
@@ -527,7 +615,7 @@ type VerifyCredentialsResponse struct {
 
 func (x *VerifyCredentialsResponse) Reset() {
 	*x = VerifyCredentialsResponse{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[7]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -539,7 +627,7 @@ func (x *VerifyCredentialsResponse) String() string {
 func (*VerifyCredentialsResponse) ProtoMessage() {}
 
 func (x *VerifyCredentialsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[7]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -552,7 +640,7 @@ func (x *VerifyCredentialsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyCredentialsResponse.ProtoReflect.Descriptor instead.
 func (*VerifyCredentialsResponse) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{7}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *VerifyCredentialsResponse) GetUserId() string {
@@ -579,7 +667,7 @@ type ListUsersRequest struct {
 
 func (x *ListUsersRequest) Reset() {
 	*x = ListUsersRequest{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[8]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -591,7 +679,7 @@ func (x *ListUsersRequest) String() string {
 func (*ListUsersRequest) ProtoMessage() {}
 
 func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[8]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -604,7 +692,7 @@ func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
 func (*ListUsersRequest) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{8}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListUsersRequest) GetPageSize() int32 {
@@ -631,7 +719,7 @@ type ListUsersResponse struct {
 
 func (x *ListUsersResponse) Reset() {
 	*x = ListUsersResponse{}
-	mi := &file_pkg_user_v1_user_proto_msgTypes[9]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -643,7 +731,7 @@ func (x *ListUsersResponse) String() string {
 func (*ListUsersResponse) ProtoMessage() {}
 
 func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pkg_user_v1_user_proto_msgTypes[9]
+	mi := &file_pkg_user_v1_user_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -656,7 +744,7 @@ func (x *ListUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUsersResponse.ProtoReflect.Descriptor instead.
 func (*ListUsersResponse) Descriptor() ([]byte, []int) {
-	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{9}
+	return file_pkg_user_v1_user_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListUsersResponse) GetUsers() []*User {
@@ -677,7 +765,11 @@ var File_pkg_user_v1_user_proto protoreflect.FileDescriptor
 
 const file_pkg_user_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x16pkg/user/v1/user.proto\x12\auser.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf1\x02\n" +
+	"\x16pkg/user/v1/user.proto\x12\auser.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"+\n" +
+	"\x13UploadAvatarRequest\x12\x14\n" +
+	"\x05chunk\x18\x01 \x01(\fR\x05chunk\".\n" +
+	"\x13DeleteAvatarRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"\xf1\x02\n" +
 	"\x04User\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1a\n" +
@@ -730,7 +822,7 @@ const file_pkg_user_v1_user_proto_rawDesc = "" +
 	"\x17USER_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12USER_STATUS_ACTIVE\x10\x01\x12\x17\n" +
 	"\x13USER_STATUS_BLOCKED\x10\x02\x12\x17\n" +
-	"\x13USER_STATUS_DELETED\x10\x032\x93\x05\n" +
+	"\x13USER_STATUS_DELETED\x10\x032\xc0\x06\n" +
 	"\vUserService\x12Q\n" +
 	"\n" +
 	"CreateUser\x12\x1a.user.v1.CreateUserRequest\x1a\r.user.v1.User\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/api/v1/users\x12R\n" +
@@ -739,7 +831,9 @@ const file_pkg_user_v1_user_proto_rawDesc = "" +
 	"UpdateUser\x12\x1a.user.v1.UpdateUserRequest\x1a\r.user.v1.User\"*\x82\xd3\xe4\x93\x02$:\x04user2\x1c/api/v1/users/{user.user_id}\x12a\n" +
 	"\n" +
 	"DeleteUser\x12\x1a.user.v1.DeleteUserRequest\x1a\x16.google.protobuf.Empty\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/api/v1/users/{user_id}\x12u\n" +
-	"\x0eChangePassword\x12\x1e.user.v1.ChangePasswordRequest\x1a\x16.google.protobuf.Empty\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/users/{user_id}/password\x12Z\n" +
+	"\x0eChangePassword\x12\x1e.user.v1.ChangePasswordRequest\x1a\x16.google.protobuf.Empty\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/users/{user_id}/password\x12=\n" +
+	"\fUploadAvatar\x12\x1c.user.v1.UploadAvatarRequest\x1a\r.user.v1.User(\x01\x12l\n" +
+	"\fDeleteAvatar\x12\x1c.user.v1.DeleteAvatarRequest\x1a\x16.google.protobuf.Empty\"&\x82\xd3\xe4\x93\x02 *\x1e/api/v1/users/{user_id}/avatar\x12Z\n" +
 	"\x11VerifyCredentials\x12!.user.v1.VerifyCredentialsRequest\x1a\".user.v1.VerifyCredentialsResponse\x12B\n" +
 	"\tListUsers\x12\x19.user.v1.ListUsersRequest\x1a\x1a.user.v1.ListUsersResponseB;Z9github.com/radik-alt/auth_service/user/pkg/user/v1;userv1b\x06proto3"
 
@@ -756,47 +850,53 @@ func file_pkg_user_v1_user_proto_rawDescGZIP() []byte {
 }
 
 var file_pkg_user_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_pkg_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_pkg_user_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_pkg_user_v1_user_proto_goTypes = []any{
 	(UserStatus)(0),                   // 0: user.v1.UserStatus
-	(*User)(nil),                      // 1: user.v1.User
-	(*CreateUserRequest)(nil),         // 2: user.v1.CreateUserRequest
-	(*GetUserRequest)(nil),            // 3: user.v1.GetUserRequest
-	(*UpdateUserRequest)(nil),         // 4: user.v1.UpdateUserRequest
-	(*DeleteUserRequest)(nil),         // 5: user.v1.DeleteUserRequest
-	(*ChangePasswordRequest)(nil),     // 6: user.v1.ChangePasswordRequest
-	(*VerifyCredentialsRequest)(nil),  // 7: user.v1.VerifyCredentialsRequest
-	(*VerifyCredentialsResponse)(nil), // 8: user.v1.VerifyCredentialsResponse
-	(*ListUsersRequest)(nil),          // 9: user.v1.ListUsersRequest
-	(*ListUsersResponse)(nil),         // 10: user.v1.ListUsersResponse
-	(*timestamppb.Timestamp)(nil),     // 11: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),     // 12: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),             // 13: google.protobuf.Empty
+	(*UploadAvatarRequest)(nil),       // 1: user.v1.UploadAvatarRequest
+	(*DeleteAvatarRequest)(nil),       // 2: user.v1.DeleteAvatarRequest
+	(*User)(nil),                      // 3: user.v1.User
+	(*CreateUserRequest)(nil),         // 4: user.v1.CreateUserRequest
+	(*GetUserRequest)(nil),            // 5: user.v1.GetUserRequest
+	(*UpdateUserRequest)(nil),         // 6: user.v1.UpdateUserRequest
+	(*DeleteUserRequest)(nil),         // 7: user.v1.DeleteUserRequest
+	(*ChangePasswordRequest)(nil),     // 8: user.v1.ChangePasswordRequest
+	(*VerifyCredentialsRequest)(nil),  // 9: user.v1.VerifyCredentialsRequest
+	(*VerifyCredentialsResponse)(nil), // 10: user.v1.VerifyCredentialsResponse
+	(*ListUsersRequest)(nil),          // 11: user.v1.ListUsersRequest
+	(*ListUsersResponse)(nil),         // 12: user.v1.ListUsersResponse
+	(*timestamppb.Timestamp)(nil),     // 13: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),     // 14: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),             // 15: google.protobuf.Empty
 }
 var file_pkg_user_v1_user_proto_depIdxs = []int32{
 	0,  // 0: user.v1.User.status:type_name -> user.v1.UserStatus
-	11, // 1: user.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	11, // 2: user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 3: user.v1.UpdateUserRequest.user:type_name -> user.v1.User
-	12, // 4: user.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
+	13, // 1: user.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	13, // 2: user.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 3: user.v1.UpdateUserRequest.user:type_name -> user.v1.User
+	14, // 4: user.v1.UpdateUserRequest.update_mask:type_name -> google.protobuf.FieldMask
 	0,  // 5: user.v1.VerifyCredentialsResponse.status:type_name -> user.v1.UserStatus
-	1,  // 6: user.v1.ListUsersResponse.users:type_name -> user.v1.User
-	2,  // 7: user.v1.UserService.CreateUser:input_type -> user.v1.CreateUserRequest
-	3,  // 8: user.v1.UserService.GetUser:input_type -> user.v1.GetUserRequest
-	4,  // 9: user.v1.UserService.UpdateUser:input_type -> user.v1.UpdateUserRequest
-	5,  // 10: user.v1.UserService.DeleteUser:input_type -> user.v1.DeleteUserRequest
-	6,  // 11: user.v1.UserService.ChangePassword:input_type -> user.v1.ChangePasswordRequest
-	7,  // 12: user.v1.UserService.VerifyCredentials:input_type -> user.v1.VerifyCredentialsRequest
-	9,  // 13: user.v1.UserService.ListUsers:input_type -> user.v1.ListUsersRequest
-	1,  // 14: user.v1.UserService.CreateUser:output_type -> user.v1.User
-	1,  // 15: user.v1.UserService.GetUser:output_type -> user.v1.User
-	1,  // 16: user.v1.UserService.UpdateUser:output_type -> user.v1.User
-	13, // 17: user.v1.UserService.DeleteUser:output_type -> google.protobuf.Empty
-	13, // 18: user.v1.UserService.ChangePassword:output_type -> google.protobuf.Empty
-	8,  // 19: user.v1.UserService.VerifyCredentials:output_type -> user.v1.VerifyCredentialsResponse
-	10, // 20: user.v1.UserService.ListUsers:output_type -> user.v1.ListUsersResponse
-	14, // [14:21] is the sub-list for method output_type
-	7,  // [7:14] is the sub-list for method input_type
+	3,  // 6: user.v1.ListUsersResponse.users:type_name -> user.v1.User
+	4,  // 7: user.v1.UserService.CreateUser:input_type -> user.v1.CreateUserRequest
+	5,  // 8: user.v1.UserService.GetUser:input_type -> user.v1.GetUserRequest
+	6,  // 9: user.v1.UserService.UpdateUser:input_type -> user.v1.UpdateUserRequest
+	7,  // 10: user.v1.UserService.DeleteUser:input_type -> user.v1.DeleteUserRequest
+	8,  // 11: user.v1.UserService.ChangePassword:input_type -> user.v1.ChangePasswordRequest
+	1,  // 12: user.v1.UserService.UploadAvatar:input_type -> user.v1.UploadAvatarRequest
+	2,  // 13: user.v1.UserService.DeleteAvatar:input_type -> user.v1.DeleteAvatarRequest
+	9,  // 14: user.v1.UserService.VerifyCredentials:input_type -> user.v1.VerifyCredentialsRequest
+	11, // 15: user.v1.UserService.ListUsers:input_type -> user.v1.ListUsersRequest
+	3,  // 16: user.v1.UserService.CreateUser:output_type -> user.v1.User
+	3,  // 17: user.v1.UserService.GetUser:output_type -> user.v1.User
+	3,  // 18: user.v1.UserService.UpdateUser:output_type -> user.v1.User
+	15, // 19: user.v1.UserService.DeleteUser:output_type -> google.protobuf.Empty
+	15, // 20: user.v1.UserService.ChangePassword:output_type -> google.protobuf.Empty
+	3,  // 21: user.v1.UserService.UploadAvatar:output_type -> user.v1.User
+	15, // 22: user.v1.UserService.DeleteAvatar:output_type -> google.protobuf.Empty
+	10, // 23: user.v1.UserService.VerifyCredentials:output_type -> user.v1.VerifyCredentialsResponse
+	12, // 24: user.v1.UserService.ListUsers:output_type -> user.v1.ListUsersResponse
+	16, // [16:25] is the sub-list for method output_type
+	7,  // [7:16] is the sub-list for method input_type
 	7,  // [7:7] is the sub-list for extension type_name
 	7,  // [7:7] is the sub-list for extension extendee
 	0,  // [0:7] is the sub-list for field type_name
@@ -807,15 +907,15 @@ func file_pkg_user_v1_user_proto_init() {
 	if File_pkg_user_v1_user_proto != nil {
 		return
 	}
-	file_pkg_user_v1_user_proto_msgTypes[0].OneofWrappers = []any{}
-	file_pkg_user_v1_user_proto_msgTypes[1].OneofWrappers = []any{}
+	file_pkg_user_v1_user_proto_msgTypes[2].OneofWrappers = []any{}
+	file_pkg_user_v1_user_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pkg_user_v1_user_proto_rawDesc), len(file_pkg_user_v1_user_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

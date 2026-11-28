@@ -9,7 +9,7 @@ data_dir     = "/var/lib/garage/data"
 db_engine    = "lmdb"
 
 # Каждый объект хранится в 3 копиях на разных узлах (по возможности в разных зонах).
-replication_factor = 3
+replication_factor = 1
 # consistent: запись ждёт 2 из 3, чтение — 2 из 3 (R + W > N).
 # В шаге 3 переключишь на "degraded" и сравнишь поведение.
 consistency_mode = "consistent"

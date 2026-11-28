@@ -23,21 +23,21 @@ services:
       - garage1-meta:/var/lib/garage/meta
       - garage1-data:/var/lib/garage/data
 
-  garage2:
-    <<: *garage-node
-    hostname: garage2
-    volumes:
-      - ./garage/garage.toml:/etc/garage.toml:ro
-      - garage2-meta:/var/lib/garage/meta
-      - garage2-data:/var/lib/garage/data
-
-  garage3:
-    <<: *garage-node
-    hostname: garage3
-    volumes:
-      - ./garage/garage.toml:/etc/garage.toml:ro
-      - garage3-meta:/var/lib/garage/meta
-      - garage3-data:/var/lib/garage/data
+#  garage2:
+#    <<: *garage-node
+#    hostname: garage2
+#    volumes:
+#      - ./garage/garage.toml:/etc/garage.toml:ro
+#      - garage2-meta:/var/lib/garage/meta
+#      - garage2-data:/var/lib/garage/data
+#
+#  garage3:
+#    <<: *garage-node
+#    hostname: garage3
+#    volumes:
+#      - ./garage/garage.toml:/etc/garage.toml:ro
+#      - garage3-meta:/var/lib/garage/meta
+#      - garage3-data:/var/lib/garage/data
 
   # Единая точка входа в S3: localhost:3900 → nginx → garage1..3
   garage-lb:
@@ -48,8 +48,6 @@ services:
       - "3900:3900"
     depends_on:
       - garage1
-      - garage2
-      - garage3
     restart: unless-stopped
 
   redis:
@@ -126,14 +124,18 @@ services:
     build:
       context: .
       dockerfile: user/Dockerfile
+    env_file: user/.env
     environment:
       GRPC_ADDR: ":50051"
       DATABASE_URL: "postgres://user:user@postgres:5432/users?sslmode=disable"
+      S3_ENDPOINT: "http://garage-lb:3900"        # внутри docker-сети
     ports:
       - "50052:50051"
     depends_on:
       user-migrate:
         condition: service_completed_successfully
+      garage-lb:
+        condition: service_started
     restart: unless-stopped
 
 volumes:

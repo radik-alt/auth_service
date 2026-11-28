@@ -61,6 +61,14 @@ service UserService {
     };
   }
 
+  rpc UploadAvatar(stream UploadAvatarRequest) returns (User);
+
+  rpc DeleteAvatar(DeleteAvatarRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/users/{user_id}/avatar"
+    };
+  }
+
   // ============================================
   // Внутренние методы (service-to-service, без HTTP)
   // ============================================
@@ -85,13 +93,21 @@ enum UserStatus {
   USER_STATUS_DELETED = 3;
 }
 
+message UploadAvatarRequest {
+  bytes chunk = 1;  // кусок файла, до 64 КБ
+}
+
+message DeleteAvatarRequest {
+  string user_id = 1;  // UUID, должен совпадать с caller
+}
+
 // Пароль и его хеш никогда не отдаются наружу.
 message User {
   string user_id = 1;                         // UUID, output only
   string email = 2;
   string username = 3;
   optional string phone = 4;                  // E.164, например +79991234567
-  string avatar_url = 5;
+  string avatar_url = 5;                      // output only
   string bio = 6;
   UserStatus status = 7;                      // output only
   bool email_verified = 8;                    // output only
