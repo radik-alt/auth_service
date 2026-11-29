@@ -19,4 +19,5 @@ type UserRepository interface {
 	UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error)
 	// GetByEmail ищет среди неудалённых; email должен быть уже в нижнем регистре. ErrNotFound — не найден.
 	GetByEmail(ctx context.Context, email string) (*model.User, error)
+	SetHasAvatarUser(ctx context.Context, userID string, hasAvatar bool) (*model.User, error)
 }

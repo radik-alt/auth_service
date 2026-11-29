@@ -19,7 +19,6 @@ var (
 
 	ErrAvatarEmpty       = errors.New("avatar is empty")
 	ErrTooLargeAvatar    = errors.New("too large avatar")
-	ErrObjectNotFound    = errors.New("avatar not found")
 	ErrAvatarInvalidType = errors.New("invalid avatar type")
 	ErrAvatarLargeSize   = errors.New("large avatar size")
 )
@@ -31,6 +30,5 @@ type UserService interface {
 }
 
 type AvatarUserService interface {
-	Save(ctx context.Context, userID string, r io.Reader) error
-	Get(ctx context.Context, userID string) ([]byte, error)
+	Save(ctx context.Context, userID string, r io.Reader) (*model.User, error)
 }

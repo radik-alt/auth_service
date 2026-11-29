@@ -7,10 +7,11 @@ import (
 	"time"
 
 	"github.com/radik-alt/auth_service/user/internal/model"
-	valid "github.com/radik-alt/auth_service/user/internal/service/user/avatarvalidation"
+	"github.com/radik-alt/auth_service/user/internal/service"
+	validation "github.com/radik-alt/auth_service/user/internal/service/user/avatarvalidation"
 )
 
-const avatarURLTTL = 15 * time.Minute
+const avatarURLTTL = 60 * time.Minute
 
 type AvatarStorage interface {
 	Put(ctx context.Context, key string, data []byte, contentType string) error
@@ -19,7 +20,7 @@ type AvatarStorage interface {
 }
 
 type AvatarUserRepository interface {
-	SaveAvatar(ctx context.Context, userID, avatarUrl string, time time.Time) error
+	SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error)
 }
 
 type avatarUserService struct {
@@ -27,7 +28,7 @@ type avatarUserService struct {
 	users   AvatarUserRepository
 }
 
-func NewAvatarUserService(storage AvatarStorage, users AvatarUserRepository) *avatarUserService {
+func NewAvatarUserService(storage AvatarStorage, users AvatarUserRepository) service.AvatarUserService {
 	return &avatarUserService{
 		storage: storage,
 		users:   users,
@@ -35,12 +36,12 @@ func NewAvatarUserService(storage AvatarStorage, users AvatarUserRepository) *av
 }
 
 func (a *avatarUserService) Save(ctx context.Context, userID string, r io.Reader) (*model.User, error) {
-	data, err := valid.ReadAvatar(r)
+	data, err := validation.ReadAvatar(r)
 	if err != nil {
 		return nil, err
 	}
 
-	contentType, err := valid.ValidateFile(data)
+	contentType, err := validation.ValidateFile(data)
 	if err != nil {
 		return nil, err
 	}
@@ -49,13 +50,21 @@ func (a *avatarUserService) Save(ctx context.Context, userID string, r io.Reader
 		return nil, fmt.Errorf("put avatar: %w", err)
 	}
 
-	return nil, nil
+	user, err := a.users.SetHasAvatar(ctx, userID, true)
+	if err != nil {
+		return nil, err
+	}
+
+	url, err := a.storage.PresignGet(ctx, avatarKey(user.ID), avatarURLTTL)
+	if err != nil {
+		return nil, fmt.Errorf("presign avatar: %w", err)
+	}
+
+	user.AvatarURL = url
+
+	return user, nil
 }
 
 func avatarKey(userID string) string {
 	return "users/" + userID + "/avatar"
-}
-
-func (a *avatarUserService) Get(ctx context.Context, userID string) ([]byte, error) {
-	return nil, nil
 }
