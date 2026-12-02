@@ -14,7 +14,7 @@ type UserService interface {
 	GetUser(ctx context.Context, userID string) (*model.User, error)
 }
 
-type AvatarUserService interface {
+type AvatarService interface {
 	UploadImage(ctx context.Context, userID string, r io.Reader) (*model.User, error)
 	WithAvatarURL(ctx context.Context, user *model.User) (*model.User, error)
 }

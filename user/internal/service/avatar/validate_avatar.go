@@ -1,4 +1,4 @@
-package avatarvalidation
+package avatar
 
 import (
 	"bytes"
@@ -24,7 +24,7 @@ var allowedAvatarTypes = map[string]struct{}{
 	"image/webp": {},
 }
 
-func ReadFileAndValidateSize(r io.Reader) ([]byte, error) {
+func readFileAndValidateSize(r io.Reader) ([]byte, error) {
 	data, err := io.ReadAll(io.LimitReader(r, maxAvatarSize+1))
 	if err != nil {
 		return nil, fmt.Errorf("read avatar: %w", err)
@@ -38,7 +38,7 @@ func ReadFileAndValidateSize(r io.Reader) ([]byte, error) {
 	return data, nil
 }
 
-func ValidateFile(data []byte) (string, error) {
+func validateFile(data []byte) (string, error) {
 	contentType := http.DetectContentType(data)
 	if _, ok := allowedAvatarTypes[contentType]; !ok {
 		return "", model.ErrAvatarInvalidType

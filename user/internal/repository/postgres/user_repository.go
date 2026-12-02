@@ -9,7 +9,6 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/radik-alt/auth_service/user/internal/model"
-	"github.com/radik-alt/auth_service/user/internal/repository"
 )
 
 const uniqueViolationCode = "23505"
@@ -23,15 +22,15 @@ var uniqueIndexErrors = map[string]error{
 const userColumns = `id, email, username, phone, has_avatar, bio, password_hash,
 	status, email_verified, created_at, updated_at, deleted_at`
 
-type userRepo struct {
+type UserRepo struct {
 	pool *pgxpool.Pool
 }
 
-func NewUserRepo(pool *pgxpool.Pool) repository.UserRepository {
-	return &userRepo{pool: pool}
+func NewUserRepo(pool *pgxpool.Pool) *UserRepo {
+	return &UserRepo{pool: pool}
 }
 
-func (r *userRepo) CreateUser(ctx context.Context, param model.CreateUserParams) (*model.User, error) {
+func (r *UserRepo) CreateUser(ctx context.Context, param model.CreateUserParams) (*model.User, error) {
 	query := `
 		INSERT INTO users (email, username, phone, password_hash)
 		VALUES ($1, $2, $3, $4)
@@ -48,7 +47,7 @@ func (r *userRepo) CreateUser(ctx context.Context, param model.CreateUserParams)
 	return user, nil
 }
 
-func (r *userRepo) UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error) {
+func (r *UserRepo) UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error) {
 	query := `
 		UPDATE users
 		SET username = COALESCE($1, username),
@@ -73,7 +72,7 @@ func (r *userRepo) UpdateUser(ctx context.Context, userID string, params model.U
 	return user, nil
 }
 
-func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, error) {
+func (r *UserRepo) GetByEmail(ctx context.Context, email string) (*model.User, error) {
 	query := `
 		SELECT ` + userColumns + `
 		FROM users
@@ -91,13 +90,13 @@ func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, e
 	return user, nil
 }
 
-func (r *userRepo) GetByUserId(ctx context.Context, userId string) (*model.User, error) {
+func (r *UserRepo) GetByID(ctx context.Context, userID string) (*model.User, error) {
 	query := `
 		SELECT ` + userColumns + `
 		FROM users
 		WHERE id = $1 AND deleted_at IS NULL`
 
-	user, err := scanUser(r.pool.QueryRow(ctx, query, userId))
+	user, err := scanUser(r.pool.QueryRow(ctx, query, userID))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, model.ErrUserNotFound
@@ -109,7 +108,7 @@ func (r *userRepo) GetByUserId(ctx context.Context, userId string) (*model.User,
 	return user, nil
 }
 
-func (r *userRepo) SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error) {
+func (r *UserRepo) SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error) {
 	query := `
 		UPDATE users
 		SET has_avatar = $1,

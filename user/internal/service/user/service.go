@@ -1,4 +1,4 @@
-package repository
+package user
 
 import (
 	"context"
@@ -11,6 +11,5 @@ type UserRepository interface {
 	UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error)
 
 	GetByEmail(ctx context.Context, email string) (*model.User, error)
-	GetByUserId(ctx context.Context, userId string) (*model.User, error)
-	SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error)
+	GetByID(ctx context.Context, userID string) (*model.User, error)
 }
