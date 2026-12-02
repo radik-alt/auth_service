@@ -7,13 +7,13 @@ import (
 
 type userHandler struct {
 	userv1.UnimplementedUserServiceServer
-	service       service.UserService
+	userService   service.UserService
 	avatarService service.AvatarService
 }
 
 func NewUserHandler(userService service.UserService, avatarService service.AvatarService) *userHandler {
 	return &userHandler{
-		service:       userService,
+		userService:   userService,
 		avatarService: avatarService,
 	}
 }

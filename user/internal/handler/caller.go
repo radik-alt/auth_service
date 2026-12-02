@@ -10,7 +10,17 @@ import (
 
 const callerIDMetadataKey = "x-user-id"
 
-// callerID возвращает id того, кто делает запрос.
+func requireOwner(ctx context.Context, userID string) error {
+	caller, err := callerID(ctx)
+	if err != nil {
+		return err
+	}
+	if caller != userID {
+		return status.Error(codes.PermissionDenied, "cannot modify another user")
+	}
+	return nil
+}
+
 func callerID(ctx context.Context) (string, error) {
 	md, _ := metadata.FromIncomingContext(ctx)
 	values := md.Get(callerIDMetadataKey)

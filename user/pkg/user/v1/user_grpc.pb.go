@@ -24,7 +24,6 @@ const (
 	UserService_GetUser_FullMethodName           = "/user.v1.UserService/GetUser"
 	UserService_UpdateUser_FullMethodName        = "/user.v1.UserService/UpdateUser"
 	UserService_DeleteUser_FullMethodName        = "/user.v1.UserService/DeleteUser"
-	UserService_ChangePassword_FullMethodName    = "/user.v1.UserService/ChangePassword"
 	UserService_UploadAvatar_FullMethodName      = "/user.v1.UserService/UploadAvatar"
 	UserService_DeleteAvatar_FullMethodName      = "/user.v1.UserService/DeleteAvatar"
 	UserService_VerifyCredentials_FullMethodName = "/user.v1.UserService/VerifyCredentials"
@@ -34,18 +33,6 @@ const (
 // UserServiceClient is the client API for UserService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// UserService — владелец данных пользователя и его учётных данных (password_hash).
-// Сервис ни от кого не зависит: токены выдаёт Auth, он же вызывает VerifyCredentials при логине.
-//
-// Ошибки (gRPC codes):
-//
-//	INVALID_ARGUMENT    — невалидные поля запроса
-//	NOT_FOUND           — пользователь не найден (или удалён)
-//	ALREADY_EXISTS      — email или username уже заняты
-//	UNAUTHENTICATED     — неверные email/пароль в VerifyCredentials
-//	PERMISSION_DENIED   — пользователь заблокирован
-//	FAILED_PRECONDITION — неверный old_password в ChangePassword
 type UserServiceClient interface {
 	// Регистрация пользователя. Токены не выдаёт — это делает Auth.
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*User, error)
@@ -54,7 +41,6 @@ type UserServiceClient interface {
 	UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...grpc.CallOption) (*User, error)
 	// Мягкое удаление: статус меняется на USER_STATUS_DELETED.
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	UploadAvatar(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UploadAvatarRequest, User], error)
 	DeleteAvatar(ctx context.Context, in *DeleteAvatarRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Проверка учётных данных для Auth.
@@ -113,16 +99,6 @@ func (c *userServiceClient) DeleteUser(ctx context.Context, in *DeleteUserReques
 	return out, nil
 }
 
-func (c *userServiceClient) ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, UserService_ChangePassword_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *userServiceClient) UploadAvatar(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[UploadAvatarRequest, User], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &UserService_ServiceDesc.Streams[0], UserService_UploadAvatar_FullMethodName, cOpts...)
@@ -169,18 +145,6 @@ func (c *userServiceClient) ListUsers(ctx context.Context, in *ListUsersRequest,
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
-//
-// UserService — владелец данных пользователя и его учётных данных (password_hash).
-// Сервис ни от кого не зависит: токены выдаёт Auth, он же вызывает VerifyCredentials при логине.
-//
-// Ошибки (gRPC codes):
-//
-//	INVALID_ARGUMENT    — невалидные поля запроса
-//	NOT_FOUND           — пользователь не найден (или удалён)
-//	ALREADY_EXISTS      — email или username уже заняты
-//	UNAUTHENTICATED     — неверные email/пароль в VerifyCredentials
-//	PERMISSION_DENIED   — пользователь заблокирован
-//	FAILED_PRECONDITION — неверный old_password в ChangePassword
 type UserServiceServer interface {
 	// Регистрация пользователя. Токены не выдаёт — это делает Auth.
 	CreateUser(context.Context, *CreateUserRequest) (*User, error)
@@ -189,7 +153,6 @@ type UserServiceServer interface {
 	UpdateUser(context.Context, *UpdateUserRequest) (*User, error)
 	// Мягкое удаление: статус меняется на USER_STATUS_DELETED.
 	DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error)
-	ChangePassword(context.Context, *ChangePasswordRequest) (*emptypb.Empty, error)
 	UploadAvatar(grpc.ClientStreamingServer[UploadAvatarRequest, User]) error
 	DeleteAvatar(context.Context, *DeleteAvatarRequest) (*emptypb.Empty, error)
 	// Проверка учётных данных для Auth.
@@ -219,9 +182,6 @@ func (UnimplementedUserServiceServer) UpdateUser(context.Context, *UpdateUserReq
 }
 func (UnimplementedUserServiceServer) DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteUser not implemented")
-}
-func (UnimplementedUserServiceServer) ChangePassword(context.Context, *ChangePasswordRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method ChangePassword not implemented")
 }
 func (UnimplementedUserServiceServer) UploadAvatar(grpc.ClientStreamingServer[UploadAvatarRequest, User]) error {
 	return status.Error(codes.Unimplemented, "method UploadAvatar not implemented")
@@ -328,24 +288,6 @@ func _UserService_DeleteUser_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _UserService_ChangePassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ChangePasswordRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UserServiceServer).ChangePassword(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: UserService_ChangePassword_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserServiceServer).ChangePassword(ctx, req.(*ChangePasswordRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _UserService_UploadAvatar_Handler(srv interface{}, stream grpc.ServerStream) error {
 	return srv.(UserServiceServer).UploadAvatar(&grpc.GenericServerStream[UploadAvatarRequest, User]{ServerStream: stream})
 }
@@ -429,10 +371,6 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteUser",
 			Handler:    _UserService_DeleteUser_Handler,
-		},
-		{
-			MethodName: "ChangePassword",
-			Handler:    _UserService_ChangePassword_Handler,
 		},
 		{
 			MethodName: "DeleteAvatar",

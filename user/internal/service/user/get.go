@@ -6,13 +6,13 @@ import (
 	"github.com/radik-alt/auth_service/user/internal/model"
 )
 
-func (a *userService) GetUser(ctx context.Context, userID string) (*model.User, error) {
-	user, err := a.userRepo.GetByID(ctx, userID)
+func (service *userService) GetUser(ctx context.Context, userID string) (*model.User, error) {
+	user, err := service.userRepo.GetByID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	user, err = a.avatarService.WithAvatarURL(ctx, user)
+	user, err = service.avatarService.WithAvatarURL(ctx, user)
 	if err != nil {
 		return nil, err
 	}

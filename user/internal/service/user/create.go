@@ -9,13 +9,13 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func (s *userService) CreateUser(ctx context.Context, input model.CreateUserInput) (*model.User, error) {
-	hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), s.bcryptCost)
+func (service *userService) CreateUser(ctx context.Context, input model.CreateUserInput) (*model.User, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), service.bcryptCost)
 	if err != nil {
 		return nil, fmt.Errorf("hash password: %w", err)
 	}
 
-	user, err := s.userRepo.CreateUser(ctx, model.CreateUserParams{
+	user, err := service.userRepo.CreateUser(ctx, model.CreateUserParams{
 		Email:        strings.ToLower(input.Email),
 		Username:     input.Username,
 		Phone:        input.Phone,

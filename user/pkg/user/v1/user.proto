@@ -4,26 +4,11 @@ package user.v1;
 
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
-import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/radik-alt/auth_service/user/pkg/user/v1;userv1";
 
-// UserService — владелец данных пользователя и его учётных данных (password_hash).
-// Сервис ни от кого не зависит: токены выдаёт Auth, он же вызывает VerifyCredentials при логине.
-//
-// Ошибки (gRPC codes):
-//   INVALID_ARGUMENT    — невалидные поля запроса
-//   NOT_FOUND           — пользователь не найден (или удалён)
-//   ALREADY_EXISTS      — email или username уже заняты
-//   UNAUTHENTICATED     — неверные email/пароль в VerifyCredentials
-//   PERMISSION_DENIED   — пользователь заблокирован
-//   FAILED_PRECONDITION — неверный old_password в ChangePassword
 service UserService {
-
-  // ============================================
-  // Публичные методы (доступны через gateway)
-  // ============================================
 
   // Регистрация пользователя. Токены не выдаёт — это делает Auth.
   rpc CreateUser(CreateUserRequest) returns (User) {
@@ -42,8 +27,8 @@ service UserService {
   // Частичное обновление профиля по update_mask.
   rpc UpdateUser(UpdateUserRequest) returns (User) {
     option (google.api.http) = {
-      patch: "/api/v1/users/{user.user_id}"
-      body: "user"
+      patch: "/api/v1/users/{user_id}"
+      body: "*"
     };
   }
 
@@ -51,13 +36,6 @@ service UserService {
   rpc DeleteUser(DeleteUserRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       delete: "/api/v1/users/{user_id}"
-    };
-  }
-
-  rpc ChangePassword(ChangePasswordRequest) returns (google.protobuf.Empty) {
-    option (google.api.http) = {
-      post: "/api/v1/users/{user_id}/password"
-      body: "*"
     };
   }
 
@@ -69,10 +47,6 @@ service UserService {
     };
   }
 
-  // ============================================
-  // Внутренние методы (service-to-service, без HTTP)
-  // ============================================
-
   // Проверка учётных данных для Auth.
   // При неверном email и при неверном пароле возвращается одна и та же ошибка UNAUTHENTICATED,
   // чтобы нельзя было перебором узнать, какие email зарегистрированы.
@@ -81,10 +55,6 @@ service UserService {
   // Список пользователей (админка). Курсорная пагинация.
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
 }
-
-// ============================================
-// USER MODEL
-// ============================================
 
 enum UserStatus {
   USER_STATUS_UNSPECIFIED = 0;
@@ -98,10 +68,9 @@ message UploadAvatarRequest {
 }
 
 message DeleteAvatarRequest {
-  string user_id = 1;  // UUID, должен совпадать с caller
+  string user_id = 1;
 }
 
-// Пароль и его хеш никогда не отдаются наружу.
 message User {
   string user_id = 1;                         // UUID, output only
   string email = 2;
@@ -115,10 +84,6 @@ message User {
   google.protobuf.Timestamp updated_at = 10;  // output only
 }
 
-// ============================================
-// CREATE USER
-// ============================================
-
 message CreateUserRequest {
   string email = 1;           // обязательное, валидный email
   string password = 2;        // обязательное, минимум 8 символов
@@ -126,48 +91,20 @@ message CreateUserRequest {
   optional string phone = 4;  // E.164
 }
 
-// ============================================
-// GET USER
-// ============================================
-
 message GetUserRequest {
   string user_id = 1;  // UUID
 }
 
-// ============================================
-// UPDATE USER
-// ============================================
-
 message UpdateUserRequest {
-  // user.user_id обязателен, остальные поля берутся согласно update_mask.
-  User user = 1;
-
-  // Разрешённые пути: username, phone, avatar_url, bio.
-  // email и пароль меняются отдельными сценариями (требуют подтверждения).
-  google.protobuf.FieldMask update_mask = 2;
+  string user_id = 1;            // UUID, должен совпадать с caller
+  optional string username = 2;  // 3–32 символа
+  optional string phone = 3;     // E.164, пустая строка — удалить телефон
+  optional string bio = 4;       // до 500 символов, пустая строка — очистить
 }
-
-// ============================================
-// DELETE USER
-// ============================================
 
 message DeleteUserRequest {
   string user_id = 1;  // UUID
 }
-
-// ============================================
-// CHANGE PASSWORD
-// ============================================
-
-message ChangePasswordRequest {
-  string user_id = 1;       // UUID
-  string old_password = 2;
-  string new_password = 3;  // минимум 8 символов
-}
-
-// ============================================
-// VERIFY CREDENTIALS (internal)
-// ============================================
 
 message VerifyCredentialsRequest {
   string email = 1;
@@ -178,10 +115,6 @@ message VerifyCredentialsResponse {
   string user_id = 1;  // UUID
   UserStatus status = 2;
 }
-
-// ============================================
-// LIST USERS (internal)
-// ============================================
 
 message ListUsersRequest {
   int32 page_size = 1;    // по умолчанию 50, максимум 100

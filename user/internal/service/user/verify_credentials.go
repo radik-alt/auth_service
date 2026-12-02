@@ -10,8 +10,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func (s *userService) VerifyCredentials(ctx context.Context, email, password string) (*model.User, error) {
-	user, err := s.userRepo.GetByEmail(ctx, strings.ToLower(email))
+func (service *userService) VerifyCredentials(ctx context.Context, email, password string) (*model.User, error) {
+	user, err := service.userRepo.GetByEmail(ctx, strings.ToLower(email))
 	if err != nil {
 		if errors.Is(err, model.ErrUserNotFound) {
 			return nil, model.ErrInvalidCredentials

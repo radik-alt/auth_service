@@ -1,4 +1,4 @@
-package convertor
+package handler
 
 import (
 	"github.com/radik-alt/auth_service/user/internal/model"
@@ -6,8 +6,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// MapUserToProto не переносит PasswordHash и DeletedAt: они не выходят за пределы сервиса.
-func MapUserToProto(user *model.User) *userv1.User {
+func mapUserToProto(user *model.User) *userv1.User {
 	if user == nil {
 		return &userv1.User{}
 	}
@@ -26,7 +25,7 @@ func MapUserToProto(user *model.User) *userv1.User {
 	}
 }
 
-func MapVerifyCredentialsToProto(user *model.User) *userv1.VerifyCredentialsResponse {
+func mapVerifyCredentialsToProto(user *model.User) *userv1.VerifyCredentialsResponse {
 	if user == nil {
 		return &userv1.VerifyCredentialsResponse{}
 	}
