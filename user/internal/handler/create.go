@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 
-	"github.com/radik-alt/auth_service/user/internal/handler/convertor"
 	"github.com/radik-alt/auth_service/user/internal/model"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 )
@@ -13,6 +12,21 @@ func (handler *userHandler) CreateUser(
 	ctx context.Context,
 	request *userv1.CreateUserRequest,
 ) (*userv1.User, error) {
+
+	input, err := buildCreateInput(request)
+	if err != nil {
+		return nil, err
+	}
+
+	user, err := handler.userService.CreateUser(ctx, *input)
+	if err != nil {
+		return nil, toStatusError(err)
+	}
+
+	return mapUserToProto(user), nil
+}
+
+func buildCreateInput(request *userv1.CreateUserRequest) (*model.CreateUserInput, error) {
 	email := strings.TrimSpace(request.GetEmail())
 	username := strings.TrimSpace(request.GetUsername())
 
@@ -29,15 +43,10 @@ func (handler *userHandler) CreateUser(
 		return nil, err
 	}
 
-	user, err := handler.service.CreateUser(ctx, model.CreateUserInput{
+	return &model.CreateUserInput{
 		Email:    email,
 		Username: username,
 		Phone:    request.Phone,
 		Password: request.GetPassword(),
-	})
-	if err != nil {
-		return nil, toStatusError(err)
-	}
-
-	return convertor.MapUserToProto(user), nil
+	}, nil
 }

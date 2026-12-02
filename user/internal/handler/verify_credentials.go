@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 
-	"github.com/radik-alt/auth_service/user/internal/handler/convertor"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 )
 
@@ -23,10 +22,10 @@ func (handler *userHandler) VerifyCredentials(
 		return nil, invalidField("password", "must be at most 72 bytes")
 	}
 
-	user, err := handler.service.VerifyCredentials(ctx, email, request.GetPassword())
+	user, err := handler.userService.VerifyCredentials(ctx, email, request.GetPassword())
 	if err != nil {
 		return nil, toStatusError(err)
 	}
 
-	return convertor.MapVerifyCredentialsToProto(user), nil
+	return mapVerifyCredentialsToProto(user), nil
 }

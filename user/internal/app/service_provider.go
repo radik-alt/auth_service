@@ -3,15 +3,14 @@ package app
 import (
 	"context"
 
-	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/radik-alt/auth_service/user/internal/config"
 	"github.com/radik-alt/auth_service/user/internal/handler"
-	"github.com/radik-alt/auth_service/user/internal/repository"
 	"github.com/radik-alt/auth_service/user/internal/repository/postgres"
 	imageclient "github.com/radik-alt/auth_service/user/internal/repository/s3"
 	"github.com/radik-alt/auth_service/user/internal/service"
-	"github.com/radik-alt/auth_service/user/internal/service/user"
+	"github.com/radik-alt/auth_service/user/internal/service/avatar"
+	serviceUser "github.com/radik-alt/auth_service/user/internal/service/user"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 )
 
@@ -19,11 +18,11 @@ type serviceProvider struct {
 	cfg *config.AppConfig
 
 	pgPool        *pgxpool.Pool
-	userRepo      repository.UserRepository
+	userRepo      *postgres.UserRepo
+	avatarRepo    avatar.AvatarRepository
 	userService   service.UserService
-	avatarService service.AvatarUserService
+	avatarService service.AvatarService
 	userHandler   userv1.UserServiceServer
-	s3Client      *s3.Client
 	avatarStorage *imageclient.AvatarStorage
 }
 
@@ -42,25 +41,7 @@ func (p *serviceProvider) PGPool(ctx context.Context) (*pgxpool.Pool, error) {
 	return p.pgPool, nil
 }
 
-func (p *serviceProvider) S3Client(ctx context.Context) (*s3.Client, error) {
-	if p.s3Client == nil {
-		client, err := imageclient.NewS3Client(
-			ctx,
-			p.cfg.S3Conf.Endpoint,
-			p.cfg.S3Conf.AccessKey,
-			p.cfg.S3Conf.SecretKey,
-		)
-
-		if err != nil {
-			return nil, err
-		}
-		p.s3Client = client
-	}
-
-	return p.s3Client, nil
-}
-
-func (p *serviceProvider) UserRepo(ctx context.Context) (repository.UserRepository, error) {
+func (p *serviceProvider) UserRepo(ctx context.Context) (*postgres.UserRepo, error) {
 	if p.userRepo == nil {
 		pool, err := p.PGPool(ctx)
 		if err != nil {
@@ -77,12 +58,17 @@ func (p *serviceProvider) UserService(ctx context.Context) (service.UserService,
 		if err != nil {
 			return nil, err
 		}
-		p.userService = user.NewUserService(userRepo)
+
+		avatarService, err := p.AvatarService(ctx)
+		if err != nil {
+			return nil, err
+		}
+		p.userService = serviceUser.NewUserService(userRepo, avatarService)
 	}
 	return p.userService, nil
 }
 
-func (p *serviceProvider) AvatarService(ctx context.Context) (service.AvatarUserService, error) {
+func (p *serviceProvider) AvatarService(ctx context.Context) (service.AvatarService, error) {
 	if p.avatarService == nil {
 		storage, err := p.AvatarStorage(ctx)
 		if err != nil {
@@ -92,7 +78,7 @@ func (p *serviceProvider) AvatarService(ctx context.Context) (service.AvatarUser
 		if err != nil {
 			return nil, err
 		}
-		p.avatarService = user.NewAvatarUserService(storage, userRepo)
+		p.avatarService = avatar.NewAvatarUserService(storage, userRepo)
 	}
 	return p.avatarService, nil
 }

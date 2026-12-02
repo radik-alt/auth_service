@@ -1,19 +1,23 @@
 package user
 
 import (
-	"github.com/radik-alt/auth_service/user/internal/repository"
 	"github.com/radik-alt/auth_service/user/internal/service"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type userService struct {
-	userRepo   repository.UserRepository
-	bcryptCost int
+	userRepo      UserRepository
+	avatarService service.AvatarService
+	bcryptCost    int
 }
 
-func NewUserService(userRepo repository.UserRepository) service.UserService {
+func NewUserService(
+	userRepo UserRepository,
+	avatarService service.AvatarService,
+) service.UserService {
 	return &userService{
-		userRepo:   userRepo,
-		bcryptCost: bcrypt.DefaultCost,
+		userRepo:      userRepo,
+		avatarService: avatarService,
+		bcryptCost:    bcrypt.DefaultCost,
 	}
 }

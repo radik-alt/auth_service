@@ -19,7 +19,6 @@ var (
 	uuidRe     = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 )
 
-// validateUserID нужен до похода в БД: невалидный UUID Postgres вернёт как ошибку запроса (Internal), а не NotFound
 func validateUserID(userID string) error {
 	if userID == "" {
 		return requiredField("user_id")

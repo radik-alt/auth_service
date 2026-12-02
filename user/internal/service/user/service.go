@@ -1,17 +1,9 @@
-package repository
+package user
 
 import (
 	"context"
-	"errors"
 
 	"github.com/radik-alt/auth_service/user/internal/model"
-)
-
-var (
-	ErrNotFound      = errors.New("user not found")
-	ErrEmailTaken    = errors.New("email already taken")
-	ErrUsernameTaken = errors.New("username already taken")
-	ErrPhoneTaken    = errors.New("phone already taken")
 )
 
 type UserRepository interface {
@@ -19,5 +11,5 @@ type UserRepository interface {
 	UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error)
 
 	GetByEmail(ctx context.Context, email string) (*model.User, error)
-	SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error)
+	GetByID(ctx context.Context, userID string) (*model.User, error)
 }

@@ -1,0 +1,21 @@
+package handler
+
+import (
+	"context"
+
+	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
+)
+
+func (handler *userHandler) GetUser(ctx context.Context, req *userv1.GetUserRequest) (*userv1.User, error) {
+	userID := req.GetUserId()
+	if err := validateUserID(userID); err != nil {
+		return nil, err
+	}
+
+	user, err := handler.userService.GetUser(ctx, userID)
+	if err != nil {
+		return nil, toStatusError(err)
+	}
+
+	return mapUserToProto(user), nil
+}
