@@ -35,8 +35,8 @@ func NewAvatarUserService(storage AvatarStorage, users AvatarUserRepository) ser
 	}
 }
 
-func (a *avatarUserService) Save(ctx context.Context, userID string, r io.Reader) (*model.User, error) {
-	data, err := validation.ReadAvatar(r)
+func (a *avatarUserService) UploadImage(ctx context.Context, userID string, r io.Reader) (*model.User, error) {
+	data, err := validation.ReadFileAndValidateSize(r)
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,20 @@ func (a *avatarUserService) Save(ctx context.Context, userID string, r io.Reader
 
 	user, err := a.users.SetHasAvatar(ctx, userID, true)
 	if err != nil {
+		return nil, mapRepoError(err)
+	}
+
+	user, err = a.withAvatarURL(ctx, user)
+	if err != nil {
 		return nil, err
+	}
+
+	return user, nil
+}
+
+func (a *avatarUserService) withAvatarURL(ctx context.Context, user *model.User) (*model.User, error) {
+	if !user.HasAvatar {
+		return user, nil
 	}
 
 	url, err := a.storage.PresignGet(ctx, avatarKey(user.ID), avatarURLTTL)
@@ -60,9 +73,9 @@ func (a *avatarUserService) Save(ctx context.Context, userID string, r io.Reader
 		return nil, fmt.Errorf("presign avatar: %w", err)
 	}
 
-	user.AvatarURL = url
-
-	return user, nil
+	result := *user
+	result.AvatarURL = url
+	return &result, nil
 }
 
 func avatarKey(userID string) string {

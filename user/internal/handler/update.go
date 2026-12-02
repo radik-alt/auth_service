@@ -61,7 +61,6 @@ func buildUpdateParams(user *userv1.User, paths []string) (model.UpdateUserParam
 			params.Username = &username
 
 		case "phone":
-			// phone в маске, но не передан — удаляем телефон
 			phone := ""
 			if user.Phone != nil {
 				phone = strings.TrimSpace(user.GetPhone())
@@ -70,13 +69,6 @@ func buildUpdateParams(user *userv1.User, paths []string) (model.UpdateUserParam
 				}
 			}
 			params.Phone = &phone
-
-		case "avatar_url":
-			avatarURL := strings.TrimSpace(user.GetAvatarUrl())
-			if err := validateAvatarURL(avatarURL); err != nil {
-				return params, err
-			}
-			params.AvatarURL = &avatarURL
 
 		case "bio":
 			bio := strings.TrimSpace(user.GetBio())

@@ -30,5 +30,5 @@ type UserService interface {
 }
 
 type AvatarUserService interface {
-	Save(ctx context.Context, userID string, r io.Reader) (*model.User, error)
+	UploadImage(ctx context.Context, userID string, r io.Reader) (*model.User, error)
 }

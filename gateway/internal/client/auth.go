@@ -17,7 +17,6 @@ var (
 	ErrUnavailable  = errors.New("auth service unavailable")
 )
 
-// requestTimeout не даёт запросу висеть, если auth тормозит
 const requestTimeout = 3 * time.Second
 
 type AuthClient struct {

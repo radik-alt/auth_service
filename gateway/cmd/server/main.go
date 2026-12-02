@@ -10,6 +10,7 @@ import (
 	"github.com/radik-alt/auth_service/gateway/internal/client"
 	"github.com/radik-alt/auth_service/gateway/internal/config"
 	"github.com/radik-alt/auth_service/gateway/internal/middleware"
+	"github.com/radik-alt/auth_service/gateway/internal/upload"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -27,6 +28,7 @@ func main() {
 		runtime.WithIncomingHeaderMatcher(middleware.BlockIncomingHeaders),
 		runtime.WithMetadata(middleware.UserIDMetadata),
 	)
+
 	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}
 	if err := authpb.RegisterAuthServiceHandlerFromEndpoint(ctx, mux, cfg.AuthGRPCAddr, opts); err != nil {
 		log.Fatalf("register auth gateway: %v", err)
@@ -35,7 +37,17 @@ func main() {
 		log.Fatalf("register user gateway: %v", err)
 	}
 
-	// отдельное соединение для проверки токенов в middleware; подключается при первом вызове
+	userConn, err := grpc.NewClient(cfg.UserGRPCAddr, opts...)
+	if err != nil {
+		log.Fatalf("user grpc client: %v", err)
+	}
+	defer userConn.Close()
+
+	uploadAvatar := upload.Avatar(mux, userv1.NewUserServiceClient(userConn))
+	if err := mux.HandlePath(http.MethodPost, "/api/v1/users/{user_id}/avatar", uploadAvatar); err != nil {
+		log.Fatalf("register avatar upload: %v", err)
+	}
+
 	authConn, err := grpc.NewClient(cfg.AuthGRPCAddr, opts...)
 	if err != nil {
 		log.Fatalf("auth grpc client: %v", err)

@@ -20,9 +20,11 @@ func Load(path string) (*AppConfig, error) {
 		GRPCAddr: envOr("GRPC_ADDR", ":50051"),
 		DB:       os.Getenv("DATABASE_URL"),
 		S3Conf: S3Config{
-			Endpoint:  envOr("S3_ENDPOINT", ""),
-			AccessKey: envOr("S3_ACCESS_KEY", ""),
-			SecretKey: envOr("S3_SECRET_KEY", ""),
+			Endpoint:       envOr("S3_ENDPOINT", ""),
+			AccessKey:      envOr("S3_ACCESS_KEY", ""),
+			SecretKey:      envOr("S3_SECRET_KEY", ""),
+			PublicEndpoint: envOr("S3_PUBLIC_ENDPOINT", ""),
+			Bucket:         envOr("S3_BUCKET", ""),
 		},
 	}
 
@@ -48,6 +50,14 @@ func validateConfig(cfg *AppConfig) error {
 
 	if cfg.S3Conf.SecretKey == "" {
 		return fmt.Errorf("S3_SECRET_KEY is required")
+	}
+
+	if cfg.S3Conf.PublicEndpoint == "" {
+		return fmt.Errorf("S3_PUBLIC_ENDPOINT is required")
+	}
+
+	if cfg.S3Conf.Bucket == "" {
+		return fmt.Errorf("S3_BUCKET is required")
 	}
 
 	return nil

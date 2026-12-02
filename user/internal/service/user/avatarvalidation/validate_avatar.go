@@ -4,8 +4,12 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"net/http"
+
+	_ "golang.org/x/image/webp"
 
 	"github.com/radik-alt/auth_service/user/internal/service"
 )
@@ -21,7 +25,7 @@ var allowedAvatarTypes = map[string]struct{}{
 	"image/webp": {},
 }
 
-func ReadAvatar(r io.Reader) ([]byte, error) {
+func ReadFileAndValidateSize(r io.Reader) ([]byte, error) {
 	data, err := io.ReadAll(io.LimitReader(r, maxAvatarSize+1))
 	if err != nil {
 		return nil, fmt.Errorf("read avatar: %w", err)

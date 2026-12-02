@@ -21,6 +21,7 @@ type serviceProvider struct {
 	pgPool        *pgxpool.Pool
 	userRepo      repository.UserRepository
 	userService   service.UserService
+	avatarService service.AvatarUserService
 	userHandler   userv1.UserServiceServer
 	s3Client      *s3.Client
 	avatarStorage *imageclient.AvatarStorage
@@ -81,6 +82,21 @@ func (p *serviceProvider) UserService(ctx context.Context) (service.UserService,
 	return p.userService, nil
 }
 
+func (p *serviceProvider) AvatarService(ctx context.Context) (service.AvatarUserService, error) {
+	if p.avatarService == nil {
+		storage, err := p.AvatarStorage(ctx)
+		if err != nil {
+			return nil, err
+		}
+		userRepo, err := p.UserRepo(ctx)
+		if err != nil {
+			return nil, err
+		}
+		p.avatarService = user.NewAvatarUserService(storage, userRepo)
+	}
+	return p.avatarService, nil
+}
+
 func (p *serviceProvider) AvatarStorage(ctx context.Context) (*imageclient.AvatarStorage, error) {
 	if p.avatarStorage == nil {
 		internal, err := imageclient.NewS3Client(ctx, p.cfg.S3Conf.Endpoint, p.cfg.S3Conf.AccessKey, p.cfg.S3Conf.SecretKey)
@@ -98,11 +114,17 @@ func (p *serviceProvider) AvatarStorage(ctx context.Context) (*imageclient.Avata
 
 func (p *serviceProvider) UserHandler(ctx context.Context) (userv1.UserServiceServer, error) {
 	if p.userHandler == nil {
-		svc, err := p.UserService(ctx)
+		userService, err := p.UserService(ctx)
 		if err != nil {
 			return nil, err
 		}
-		p.userHandler = handler.NewUserHandler(svc)
+
+		avatarService, err := p.AvatarService(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		p.userHandler = handler.NewUserHandler(userService, avatarService)
 	}
 	return p.userHandler, nil
 }
