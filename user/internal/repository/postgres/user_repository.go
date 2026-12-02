@@ -20,7 +20,7 @@ var uniqueIndexErrors = map[string]error{
 	"users_phone_uniq":    repository.ErrPhoneTaken,
 }
 
-const userColumns = `id, email, username, phone, avatar_url, bio, password_hash,
+const userColumns = `id, email, username, phone, has_avatar, bio, password_hash,
 	status, email_verified, created_at, updated_at, deleted_at`
 
 type userRepo struct {
@@ -37,11 +37,7 @@ func (r *userRepo) CreateUser(ctx context.Context, param model.CreateUserParams)
 		VALUES ($1, $2, $3, $4)
 		RETURNING ` + userColumns
 
-	var u model.User
-	err := r.pool.QueryRow(ctx, query, param.Email, param.Username, param.Phone, param.PasswordHash).Scan(
-		&u.ID, &u.Email, &u.Username, &u.Phone, &u.AvatarURL, &u.Bio, &u.PasswordHash,
-		&u.Status, &u.EmailVerified, &u.CreatedAt, &u.UpdatedAt, &u.DeletedAt,
-	)
+	user, err := scanUser(r.pool.QueryRow(ctx, query, param.Email, param.Username, param.Phone, param.PasswordHash))
 	if err != nil {
 		if mapped := mapUniqueViolation(err); mapped != nil {
 			return nil, mapped
@@ -49,7 +45,7 @@ func (r *userRepo) CreateUser(ctx context.Context, param model.CreateUserParams)
 		return nil, fmt.Errorf("insert user: %w", err)
 	}
 
-	return &u, nil
+	return user, nil
 }
 
 func (r *userRepo) UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error) {
@@ -57,17 +53,12 @@ func (r *userRepo) UpdateUser(ctx context.Context, userID string, params model.U
 		UPDATE users
 		SET username = COALESCE($1, username),
 		    phone = CASE WHEN $2::text IS NULL THEN phone ELSE NULLIF($2::text, '') END,
-		    avatar_url = COALESCE($3, avatar_url),
-		    bio = COALESCE($4, bio),
+		    bio = COALESCE($3, bio),
 		    updated_at = now()
-		WHERE id = $5 AND deleted_at IS NULL
+		WHERE id = $4 AND deleted_at IS NULL
 		RETURNING ` + userColumns
 
-	var u model.User
-	err := r.pool.QueryRow(ctx, query, params.Username, params.Phone, params.AvatarURL, params.Bio, userID).Scan(
-		&u.ID, &u.Email, &u.Username, &u.Phone, &u.AvatarURL, &u.Bio, &u.PasswordHash,
-		&u.Status, &u.EmailVerified, &u.CreatedAt, &u.UpdatedAt, &u.DeletedAt,
-	)
+	user, err := scanUser(r.pool.QueryRow(ctx, query, params.Username, params.Phone, params.Bio, userID))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, repository.ErrNotFound
@@ -79,7 +70,7 @@ func (r *userRepo) UpdateUser(ctx context.Context, userID string, params model.U
 		return nil, fmt.Errorf("update user: %w", err)
 	}
 
-	return &u, nil
+	return user, nil
 }
 
 func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, error) {
@@ -88,11 +79,7 @@ func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, e
 		FROM users
 		WHERE email = $1 AND deleted_at IS NULL`
 
-	var u model.User
-	err := r.pool.QueryRow(ctx, query, email).Scan(
-		&u.ID, &u.Email, &u.Username, &u.Phone, &u.AvatarURL, &u.Bio, &u.PasswordHash,
-		&u.Status, &u.EmailVerified, &u.CreatedAt, &u.UpdatedAt, &u.DeletedAt,
-	)
+	user, err := scanUser(r.pool.QueryRow(ctx, query, email))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, repository.ErrNotFound
@@ -101,6 +88,38 @@ func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, e
 		return nil, fmt.Errorf("get user by email: %w", err)
 	}
 
+	return user, nil
+}
+
+func (r *userRepo) SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error) {
+	query := `
+		UPDATE users
+		SET has_avatar = $1,
+		    updated_at = now()
+		WHERE id = $2 AND deleted_at IS NULL
+		RETURNING ` + userColumns
+
+	user, err := scanUser(r.pool.QueryRow(ctx, query, hasAvatar, userID))
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, repository.ErrNotFound
+		}
+		return nil, fmt.Errorf("set has_avatar: %w", err)
+	}
+
+	return user, nil
+}
+
+// scanUser читает одного пользователя; порядок полей строго как в userColumns
+func scanUser(row pgx.Row) (*model.User, error) {
+	var u model.User
+	err := row.Scan(
+		&u.ID, &u.Email, &u.Username, &u.Phone, &u.HasAvatar, &u.Bio, &u.PasswordHash,
+		&u.Status, &u.EmailVerified, &u.CreatedAt, &u.UpdatedAt, &u.DeletedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
 	return &u, nil
 }
 

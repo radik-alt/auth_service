@@ -2,17 +2,15 @@ package handler
 
 import (
 	"net/mail"
-	"net/url"
 	"regexp"
 	"unicode/utf8"
 )
 
 const (
-	minPasswordLen  = 8
-	maxPasswordLen  = 72 // bcrypt учитывает только первые 72 байта
-	maxEmailLen     = 254
-	maxAvatarURLLen = 2048
-	maxBioLen       = 500 // в символах, не в байтах
+	minPasswordLen = 8
+	maxPasswordLen = 72
+	maxEmailLen    = 254
+	maxBioLen      = 500
 )
 
 var (
@@ -32,21 +30,6 @@ func validateUserID(userID string) error {
 	return nil
 }
 
-// validateAvatarURL допускает пустую строку — это удаление аватара
-func validateAvatarURL(avatarURL string) error {
-	if avatarURL == "" {
-		return nil
-	}
-	if len(avatarURL) > maxAvatarURLLen {
-		return invalidField("avatar_url", "too long")
-	}
-	u, err := url.Parse(avatarURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return invalidField("avatar_url", "must be an absolute http(s) URL")
-	}
-	return nil
-}
-
 func validateBio(bio string) error {
 	if utf8.RuneCountInString(bio) > maxBioLen {
 		return invalidField("bio", "must be at most 500 characters")
@@ -61,7 +44,7 @@ func validateEmail(email string) error {
 	if len(email) > maxEmailLen {
 		return invalidField("email", "too long")
 	}
-	// ParseAddress принимает и "Name <a@b.c>", поэтому сверяем, что это голый адрес
+
 	addr, err := mail.ParseAddress(email)
 	if err != nil || addr.Address != email {
 		return invalidField("email", "invalid format")

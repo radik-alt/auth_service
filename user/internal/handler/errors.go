@@ -21,6 +21,15 @@ func toStatusError(err error) error {
 		return status.Error(codes.Unauthenticated, err.Error())
 	case errors.Is(err, service.ErrUserBlocked):
 		return status.Error(codes.PermissionDenied, err.Error())
+	case errors.Is(err, service.ErrAvatarEmpty),
+		errors.Is(err, service.ErrTooLargeAvatar),
+		errors.Is(err, service.ErrAvatarInvalidType),
+		errors.Is(err, service.ErrAvatarLargeSize):
+		return status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	if st, ok := status.FromError(err); ok {
+		return st.Err()
 	}
 
 	log.Printf("internal error: %v", err)

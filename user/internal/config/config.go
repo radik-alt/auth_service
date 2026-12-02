@@ -10,6 +10,7 @@ import (
 type AppConfig struct {
 	GRPCAddr string
 	DB       string
+	S3Conf   S3Config
 }
 
 func Load(path string) (*AppConfig, error) {
@@ -18,13 +19,48 @@ func Load(path string) (*AppConfig, error) {
 	cfg := &AppConfig{
 		GRPCAddr: envOr("GRPC_ADDR", ":50051"),
 		DB:       os.Getenv("DATABASE_URL"),
+		S3Conf: S3Config{
+			Endpoint:       envOr("S3_ENDPOINT", ""),
+			AccessKey:      envOr("S3_ACCESS_KEY", ""),
+			SecretKey:      envOr("S3_SECRET_KEY", ""),
+			PublicEndpoint: envOr("S3_PUBLIC_ENDPOINT", ""),
+			Bucket:         envOr("S3_BUCKET", ""),
+		},
 	}
 
-	if cfg.DB == "" {
-		return nil, fmt.Errorf("DATABASE_URL is required")
+	if err := validateConfig(cfg); err != nil {
+		return nil, err
 	}
 
 	return cfg, nil
+}
+
+func validateConfig(cfg *AppConfig) error {
+	if cfg.DB == "" {
+		return fmt.Errorf("DATABASE_URL is required")
+	}
+
+	if cfg.S3Conf.Endpoint == "" {
+		return fmt.Errorf("S3_ENDPOINT is required")
+	}
+
+	if cfg.S3Conf.AccessKey == "" {
+		return fmt.Errorf("S3_ACCESS_KEY is required")
+	}
+
+	if cfg.S3Conf.SecretKey == "" {
+		return fmt.Errorf("S3_SECRET_KEY is required")
+	}
+
+	if cfg.S3Conf.PublicEndpoint == "" {
+		return fmt.Errorf("S3_PUBLIC_ENDPOINT is required")
+	}
+
+	if cfg.S3Conf.Bucket == "" {
+		return fmt.Errorf("S3_BUCKET is required")
+	}
+
+	return nil
 }
 
 func envOr(key, def string) string {

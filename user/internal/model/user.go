@@ -17,6 +17,7 @@ type User struct {
 	Username      string
 	Phone         *string // E.164, nil — не указан
 	AvatarURL     string
+	HasAvatar     bool
 	Bio           string
 	PasswordHash  string // bcrypt; наружу никогда не отдаётся
 	Status        UserStatus
@@ -49,10 +50,9 @@ type CreateUserParams struct {
 // UpdateUserParams — частичное обновление профиля: nil означает «не менять».
 // Собирается в хендлере из update_mask.
 type UpdateUserParams struct {
-	Username  *string
-	Phone     *string // указатель на "" — удалить телефон (в БД NULL)
-	AvatarURL *string
-	Bio       *string
+	Username *string
+	Phone    *string // указатель на "" — удалить телефон (в БД NULL)
+	Bio      *string
 }
 
 // ListUsersParams — курсорная пагинация по (created_at, id)

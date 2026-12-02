@@ -1,0 +1,29 @@
+# Общий конфиг для всех узлов garage1..3.
+# Секреты сюда НЕ пишем: rpc_secret и admin_token приходят из env
+# (GARAGE_RPC_SECRET, GARAGE_ADMIN_TOKEN), см. docker-compose.yml и .env.
+
+# Метаданные (индекс: какие объекты есть, где лежат копии) и сами данные — в разных папках.
+# В проде: meta на быстрый SSD, data на большие HDD.
+metadata_dir = "/var/lib/garage/meta"
+data_dir     = "/var/lib/garage/data"
+db_engine    = "lmdb"
+
+# Каждый объект хранится в 3 копиях на разных узлах (по возможности в разных зонах).
+replication_factor = 1
+# consistent: запись ждёт 2 из 3, чтение — 2 из 3 (R + W > N).
+# В шаге 3 переключишь на "degraded" и сравнишь поведение.
+consistency_mode = "consistent"
+
+# Внутренний протокол между узлами (наружу не публикуется).
+# rpc_public_addr не задаём: конфиг общий, а адрес у каждого узла свой —
+# Garage сам определит адрес контейнера в docker-сети.
+rpc_bind_addr = "[::]:3901"
+
+[s3_api]
+api_bind_addr = "[::]:3900"
+s3_region     = "garage"
+root_domain   = ".s3.garage.localhost"
+
+[admin]
+# Admin API: /health, метрики, управление кластером.
+api_bind_addr = "[::]:3903"

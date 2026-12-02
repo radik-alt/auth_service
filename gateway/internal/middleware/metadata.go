@@ -7,7 +7,6 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-// UserIDMetadataKey — под этим ключом сервисы получают id пользователя, проверенный gateway.
 const UserIDMetadataKey = "x-user-id"
 
 func UserIDMetadata(_ context.Context, r *http.Request) metadata.MD {
@@ -18,8 +17,6 @@ func UserIDMetadata(_ context.Context, r *http.Request) metadata.MD {
 	return metadata.Pairs(UserIDMetadataKey, userID)
 }
 
-// BlockIncomingHeaders — для runtime.WithIncomingHeaderMatcher:
-// не пробрасывает в сервисы metadata (headers)
 func BlockIncomingHeaders(string) (string, bool) {
 	return "", false
 }
