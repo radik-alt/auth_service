@@ -91,6 +91,24 @@ func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, e
 	return user, nil
 }
 
+func (r *userRepo) GetByUserId(ctx context.Context, userId string) (*model.User, error) {
+	query := `
+		SELECT ` + userColumns + `
+		FROM users
+		WHERE id = $1 AND deleted_at IS NULL`
+
+	user, err := scanUser(r.pool.QueryRow(ctx, query, userId))
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, repository.ErrNotFound
+		}
+
+		return nil, fmt.Errorf("get user by id: %w", err)
+	}
+
+	return user, nil
+}
+
 func (r *userRepo) SetHasAvatar(ctx context.Context, userID string, hasAvatar bool) (*model.User, error) {
 	query := `
 		UPDATE users

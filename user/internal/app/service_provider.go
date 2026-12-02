@@ -77,7 +77,12 @@ func (p *serviceProvider) UserService(ctx context.Context) (service.UserService,
 		if err != nil {
 			return nil, err
 		}
-		p.userService = user.NewUserService(userRepo)
+
+		avatarService, err := p.AvatarService(ctx)
+		if err != nil {
+			return nil, err
+		}
+		p.userService = user.NewUserService(userRepo, avatarService)
 	}
 	return p.userService, nil
 }

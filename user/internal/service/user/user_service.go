@@ -7,13 +7,18 @@ import (
 )
 
 type userService struct {
-	userRepo   repository.UserRepository
-	bcryptCost int
+	userRepo      repository.UserRepository
+	avatarService service.AvatarUserService
+	bcryptCost    int
 }
 
-func NewUserService(userRepo repository.UserRepository) service.UserService {
+func NewUserService(
+	userRepo repository.UserRepository,
+	avatarService service.AvatarUserService,
+) service.UserService {
 	return &userService{
-		userRepo:   userRepo,
-		bcryptCost: bcrypt.DefaultCost,
+		userRepo:      userRepo,
+		avatarService: avatarService,
+		bcryptCost:    bcrypt.DefaultCost,
 	}
 }

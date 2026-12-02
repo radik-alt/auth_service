@@ -16,7 +16,7 @@ const avatarURLTTL = 60 * time.Minute
 type AvatarStorage interface {
 	Put(ctx context.Context, key string, data []byte, contentType string) error
 	PresignGet(ctx context.Context, key string, ttl time.Duration) (string, error)
-	Delete(ctx context.Context, key string) error // идемпотентно: нет объекта — не ошибка
+	Delete(ctx context.Context, key string) error
 }
 
 type AvatarUserRepository interface {
@@ -55,7 +55,7 @@ func (a *avatarUserService) UploadImage(ctx context.Context, userID string, r io
 		return nil, mapRepoError(err)
 	}
 
-	user, err = a.withAvatarURL(ctx, user)
+	user, err = a.WithAvatarURL(ctx, user)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ func (a *avatarUserService) UploadImage(ctx context.Context, userID string, r io
 	return user, nil
 }
 
-func (a *avatarUserService) withAvatarURL(ctx context.Context, user *model.User) (*model.User, error) {
+func (a *avatarUserService) WithAvatarURL(ctx context.Context, user *model.User) (*model.User, error) {
 	if !user.HasAvatar {
 		return user, nil
 	}
