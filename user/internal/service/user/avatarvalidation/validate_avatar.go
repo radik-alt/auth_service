@@ -9,9 +9,8 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/radik-alt/auth_service/user/internal/model"
 	_ "golang.org/x/image/webp"
-
-	"github.com/radik-alt/auth_service/user/internal/service"
 )
 
 const (
@@ -31,10 +30,10 @@ func ReadFileAndValidateSize(r io.Reader) ([]byte, error) {
 		return nil, fmt.Errorf("read avatar: %w", err)
 	}
 	if len(data) == 0 {
-		return nil, service.ErrAvatarEmpty
+		return nil, model.ErrAvatarEmpty
 	}
 	if len(data) > maxAvatarSize {
-		return nil, service.ErrTooLargeAvatar
+		return nil, model.ErrAvatarTooLarge
 	}
 	return data, nil
 }
@@ -42,16 +41,16 @@ func ReadFileAndValidateSize(r io.Reader) ([]byte, error) {
 func ValidateFile(data []byte) (string, error) {
 	contentType := http.DetectContentType(data)
 	if _, ok := allowedAvatarTypes[contentType]; !ok {
-		return "", service.ErrAvatarInvalidType
+		return "", model.ErrAvatarInvalidType
 	}
 
 	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
-		return "", service.ErrAvatarInvalidType
+		return "", model.ErrAvatarInvalidType
 	}
 
 	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxAvatarSide || cfg.Height > maxAvatarSide {
-		return "", service.ErrAvatarLargeSize
+		return "", model.ErrAvatarBadDimensions
 	}
 
 	return contentType, nil

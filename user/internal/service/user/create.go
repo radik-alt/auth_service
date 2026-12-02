@@ -2,13 +2,10 @@ package user
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/radik-alt/auth_service/user/internal/model"
-	"github.com/radik-alt/auth_service/user/internal/repository"
-	"github.com/radik-alt/auth_service/user/internal/service"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -25,23 +22,8 @@ func (s *userService) CreateUser(ctx context.Context, input model.CreateUserInpu
 		PasswordHash: string(hash),
 	})
 	if err != nil {
-		return nil, mapRepoError(err)
+		return nil, err
 	}
 
 	return user, nil
-}
-
-func mapRepoError(err error) error {
-	switch {
-	case errors.Is(err, repository.ErrNotFound):
-		return service.ErrUserNotFound
-	case errors.Is(err, repository.ErrEmailTaken):
-		return service.ErrEmailTaken
-	case errors.Is(err, repository.ErrUsernameTaken):
-		return service.ErrUsernameTaken
-	case errors.Is(err, repository.ErrPhoneTaken):
-		return service.ErrPhoneTaken
-	default:
-		return err
-	}
 }

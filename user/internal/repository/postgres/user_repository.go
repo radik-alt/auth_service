@@ -15,9 +15,9 @@ import (
 const uniqueViolationCode = "23505"
 
 var uniqueIndexErrors = map[string]error{
-	"users_email_uniq":    repository.ErrEmailTaken,
-	"users_username_uniq": repository.ErrUsernameTaken,
-	"users_phone_uniq":    repository.ErrPhoneTaken,
+	"users_email_uniq":    model.ErrEmailTaken,
+	"users_username_uniq": model.ErrUsernameTaken,
+	"users_phone_uniq":    model.ErrPhoneTaken,
 }
 
 const userColumns = `id, email, username, phone, has_avatar, bio, password_hash,
@@ -61,7 +61,7 @@ func (r *userRepo) UpdateUser(ctx context.Context, userID string, params model.U
 	user, err := scanUser(r.pool.QueryRow(ctx, query, params.Username, params.Phone, params.Bio, userID))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, repository.ErrNotFound
+			return nil, model.ErrUserNotFound
 		}
 		if mapped := mapUniqueViolation(err); mapped != nil {
 			return nil, mapped
@@ -82,7 +82,7 @@ func (r *userRepo) GetByEmail(ctx context.Context, email string) (*model.User, e
 	user, err := scanUser(r.pool.QueryRow(ctx, query, email))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, repository.ErrNotFound
+			return nil, model.ErrUserNotFound
 		}
 
 		return nil, fmt.Errorf("get user by email: %w", err)
@@ -100,7 +100,7 @@ func (r *userRepo) GetByUserId(ctx context.Context, userId string) (*model.User,
 	user, err := scanUser(r.pool.QueryRow(ctx, query, userId))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, repository.ErrNotFound
+			return nil, model.ErrUserNotFound
 		}
 
 		return nil, fmt.Errorf("get user by id: %w", err)
@@ -120,7 +120,7 @@ func (r *userRepo) SetHasAvatar(ctx context.Context, userID string, hasAvatar bo
 	user, err := scanUser(r.pool.QueryRow(ctx, query, hasAvatar, userID))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, repository.ErrNotFound
+			return nil, model.ErrUserNotFound
 		}
 		return nil, fmt.Errorf("set has_avatar: %w", err)
 	}

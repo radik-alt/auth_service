@@ -52,7 +52,7 @@ func (a *avatarUserService) UploadImage(ctx context.Context, userID string, r io
 
 	user, err := a.users.SetHasAvatar(ctx, userID, true)
 	if err != nil {
-		return nil, mapRepoError(err)
+		return nil, err
 	}
 
 	user, err = a.WithAvatarURL(ctx, user)

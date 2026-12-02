@@ -9,7 +9,7 @@ import (
 func (s *userService) UpdateUser(ctx context.Context, userID string, params model.UpdateUserParams) (*model.User, error) {
 	user, err := s.userRepo.UpdateUser(ctx, userID, params)
 	if err != nil {
-		return nil, mapRepoError(err)
+		return nil, err
 	}
 
 	return user, nil
