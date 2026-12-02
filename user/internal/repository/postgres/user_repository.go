@@ -11,14 +11,6 @@ import (
 	"github.com/radik-alt/auth_service/user/internal/model"
 )
 
-const uniqueViolationCode = "23505"
-
-var uniqueIndexErrors = map[string]error{
-	"users_email_uniq":    model.ErrEmailTaken,
-	"users_username_uniq": model.ErrUsernameTaken,
-	"users_phone_uniq":    model.ErrPhoneTaken,
-}
-
 const userColumns = `id, email, username, phone, has_avatar, bio, password_hash,
 	status, email_verified, created_at, updated_at, deleted_at`
 
@@ -127,7 +119,6 @@ func (r *UserRepo) SetHasAvatar(ctx context.Context, userID string, hasAvatar bo
 	return user, nil
 }
 
-// scanUser читает одного пользователя; порядок полей строго как в userColumns
 func scanUser(row pgx.Row) (*model.User, error) {
 	var u model.User
 	err := row.Scan(
@@ -141,6 +132,14 @@ func scanUser(row pgx.Row) (*model.User, error) {
 }
 
 func mapUniqueViolation(err error) error {
+	const uniqueViolationCode = "23505"
+
+	var uniqueIndexErrors = map[string]error{
+		"users_email_uniq":    model.ErrEmailTaken,
+		"users_username_uniq": model.ErrUsernameTaken,
+		"users_phone_uniq":    model.ErrPhoneTaken,
+	}
+
 	var pgErr *pgconn.PgError
 	if !errors.As(err, &pgErr) || pgErr.Code != uniqueViolationCode {
 		return nil
