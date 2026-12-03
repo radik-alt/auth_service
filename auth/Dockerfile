@@ -10,6 +10,7 @@ COPY go.work go.work.sum ./
 COPY auth/go.mod auth/go.sum ./auth/
 COPY gateway/go.mod ./gateway/
 COPY user/go.mod user/go.sum ./user/
+COPY platform/ ./platform/
 
 COPY auth/ ./auth/
 # auth импортирует сгенерированный gRPC-клиент user-сервиса

@@ -4,10 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"log/slog"
 	"net"
+	"os"
 
 	"github.com/radik-alt/auth_service/auth/internal/config"
 	pb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
+	"github.com/radik-alt/auth_service/platform/logger"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -23,6 +26,12 @@ func NewApp(ctx context.Context, envPath string) (*App, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load config: %w", err)
 	}
+
+	lg, err := logger.New(os.Stdout, "auth", cfg.LogLevel)
+	if err != nil {
+		return nil, fmt.Errorf("init logger: %w", err)
+	}
+	slog.SetDefault(lg)
 
 	a := &App{cfg: cfg, provider: newServiceProvider(cfg)}
 

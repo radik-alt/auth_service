@@ -18,6 +18,7 @@ type Config struct {
 	JWTSecret    string
 	AccessTTL    time.Duration
 	RefreshTTL   time.Duration
+	LogLevel     string
 }
 
 // Option — функция, модифицирующая уже собранный Config
@@ -79,6 +80,7 @@ func Load(path string, opts ...Option) (*Config, error) {
 		JWTSecret:    os.Getenv("JWT_SECRET"),
 		AccessTTL:    accessTTL,
 		RefreshTTL:   refreshTTL,
+		LogLevel:     envOr("LOG_LEVEL", "info"),
 	}
 
 	for _, opt := range opts {

@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"log"
+	"log/slog"
 	"net/http"
+	"os"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	authpb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
@@ -11,6 +13,7 @@ import (
 	"github.com/radik-alt/auth_service/gateway/internal/config"
 	"github.com/radik-alt/auth_service/gateway/internal/middleware"
 	"github.com/radik-alt/auth_service/gateway/internal/upload"
+	"github.com/radik-alt/auth_service/platform/logger"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -21,6 +24,12 @@ func main() {
 	if err != nil {
 		log.Fatalf("config: %v", err)
 	}
+
+	lg, err := logger.New(os.Stdout, "gateway", cfg.LogLevel)
+	if err != nil {
+		log.Fatalf("init logger: %v", err)
+	}
+	slog.SetDefault(lg)
 
 	ctx := context.Background()
 

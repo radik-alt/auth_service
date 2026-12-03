@@ -10,6 +10,7 @@ import (
 type AppConfig struct {
 	GRPCAddr string
 	DB       string
+	LogLevel string
 	S3Conf   S3Config
 }
 
@@ -19,6 +20,7 @@ func Load(path string) (*AppConfig, error) {
 	cfg := &AppConfig{
 		GRPCAddr: envOr("GRPC_ADDR", ":50051"),
 		DB:       os.Getenv("DATABASE_URL"),
+		LogLevel: envOr("LOG_LEVEL", "info"),
 		S3Conf: S3Config{
 			Endpoint:       envOr("S3_ENDPOINT", ""),
 			AccessKey:      envOr("S3_ACCESS_KEY", ""),
