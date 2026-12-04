@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"github.com/radik-alt/auth_service/auth/internal/model"
 	"github.com/radik-alt/auth_service/auth/internal/repository"
@@ -32,7 +32,7 @@ func (s *authService) RefreshToken(ctx context.Context, refreshToken string) (*m
 
 	// старый access больше не нужен; сбой отзыва не должен ломать уже выданную пару
 	if err := s.revoke(ctx, stored.AccessJTI, stored.AccessExpiresAt); err != nil {
-		log.Printf("revoke previous access token: %v", err)
+		slog.ErrorContext(ctx, "revoke previous access token", "error", err)
 	}
 
 	return pair, nil
@@ -41,6 +41,6 @@ func (s *authService) RefreshToken(ctx context.Context, refreshToken string) (*m
 // restore возвращает погашенный refresh-токен, чтобы клиент мог повторить запрос, а не потерял сессию.
 func (s *authService) restore(ctx context.Context, stored *model.RefreshToken) {
 	if err := s.refreshRepo.SaveByTokenHash(ctx, stored); err != nil {
-		log.Printf("restore refresh token: %v", err)
+		slog.ErrorContext(ctx, "restore refresh token", "error", err)
 	}
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/radik-alt/auth_service/auth/internal/service"
 	"github.com/radik-alt/auth_service/auth/internal/service/auth"
 	pb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
+	"github.com/radik-alt/auth_service/platform/grpcx"
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -70,11 +71,13 @@ func (p *serviceProvider) Blacklist(ctx context.Context) (repository.TokenBlackl
 	return p.blacklist, nil
 }
 
-// UserConn не подключается сразу: grpc.NewClient соединяется при первом вызове,
-// поэтому auth стартует, даже если user-сервис ещё не поднялся.
 func (p *serviceProvider) UserConn() (*grpc.ClientConn, error) {
 	if p.userConn == nil {
-		conn, err := grpc.NewClient(p.cfg.UserGRPCAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+		conn, err := grpc.NewClient(
+			p.cfg.UserGRPCAddr,
+			grpc.WithTransportCredentials(insecure.NewCredentials()),
+			grpc.WithChainUnaryInterceptor(grpcx.UnaryClientRequestID),
+		)
 		if err != nil {
 			return nil, fmt.Errorf("create user grpc client: %w", err)
 		}

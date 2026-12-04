@@ -16,7 +16,7 @@ func (handler *authHandler) ValidateToken(
 
 	userID, err := handler.service.ValidateToken(ctx, req.AccessToken)
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return &pb.ValidateTokenResponse{UserId: userID}, nil

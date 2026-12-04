@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"path"
 	"strings"
@@ -56,11 +56,11 @@ func Auth(validator TokenValidator) func(http.Handler) http.Handler {
 				writeError(w, http.StatusUnauthorized, codes.Unauthenticated, "invalid or expired token")
 				return
 			case errors.Is(err, client.ErrUnavailable):
-				log.Printf("auth middleware: %v", err)
+				slog.ErrorContext(r.Context(), "validate token", "error", err)
 				writeError(w, http.StatusServiceUnavailable, codes.Unavailable, "service temporarily unavailable")
 				return
 			default:
-				log.Printf("auth middleware: %v", err)
+				slog.ErrorContext(r.Context(), "validate token", "error", err)
 				writeError(w, http.StatusInternalServerError, codes.Internal, "internal error")
 				return
 			}

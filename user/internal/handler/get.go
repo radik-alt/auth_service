@@ -14,7 +14,7 @@ func (handler *userHandler) GetUser(ctx context.Context, req *userv1.GetUserRequ
 
 	user, err := handler.userService.GetUser(ctx, userID)
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return mapUserToProto(user), nil

@@ -17,7 +17,7 @@ func (handler *userHandler) UploadAvatar(
 
 	user, err := handler.avatarService.UploadImage(ctx, userID, &avatarStreamReader{stream: stream})
 	if err != nil {
-		return toStatusError(err)
+		return toStatusError(ctx, err)
 	}
 
 	return stream.SendAndClose(mapUserToProto(user))

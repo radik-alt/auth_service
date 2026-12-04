@@ -30,7 +30,7 @@ func (handler *userHandler) UpdateUser(
 
 	user, err := handler.userService.UpdateUser(ctx, userID, params)
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return mapUserToProto(user), nil

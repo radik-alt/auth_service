@@ -10,6 +10,7 @@ COPY go.work go.work.sum ./
 COPY auth/go.mod auth/go.sum ./auth/
 COPY gateway/go.mod ./gateway/
 COPY user/go.mod user/go.sum ./user/
+COPY platform/ ./platform/
 
 # gateway импортирует auth/pkg через go.work, поэтому нужен и код auth
 COPY auth/ ./auth/
