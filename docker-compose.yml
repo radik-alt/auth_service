@@ -49,6 +49,7 @@ services:
     env_file: auth/.env # JWT_SECRET и TTL
     environment:
       GRPC_ADDR: ":50051"
+      METRICS_ADDR: ":9090"
       REDIS_ADDR: "redis:6379"
       USER_GRPC_ADDR: "user:50051"
     depends_on:
@@ -62,6 +63,7 @@ services:
       dockerfile: gateway/Dockerfile
     environment:
       HTTP_ADDR: ":8080"
+      METRICS_ADDR: ":9090"
       AUTH_GRPC_ADDR: "auth:50051"
       USER_GRPC_ADDR: "user:50051"
     depends_on:
@@ -104,6 +106,7 @@ services:
     env_file: user/.env
     environment:
       GRPC_ADDR: ":50051"
+      METRICS_ADDR: ":9090"
       DATABASE_URL: "postgres://user:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/users?sslmode=disable"
       S3_ENDPOINT: "http://garage-lb:3900"        # внутри docker-сети
     depends_on:

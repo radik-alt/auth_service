@@ -11,6 +11,7 @@ type AppConfig struct {
 	AuthGRPCAddr string
 	UserGRPCAddr string
 	LogLevel     string
+	MetricsAddr  string
 }
 
 func Load(path string) (*AppConfig, error) {
@@ -21,6 +22,7 @@ func Load(path string) (*AppConfig, error) {
 		AuthGRPCAddr: envOr("AUTH_GRPC_ADDR", "localhost:50051"),
 		UserGRPCAddr: envOr("USER_GRPC_ADDR", "localhost:50052"),
 		LogLevel:     envOr("LOG_LEVEL", "info"),
+		MetricsAddr:  envOr("METRICS_ADDR", ":9090"),
 	}
 
 	return cfg, nil

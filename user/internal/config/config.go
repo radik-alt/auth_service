@@ -8,19 +8,21 @@ import (
 )
 
 type AppConfig struct {
-	GRPCAddr string
-	DB       string
-	LogLevel string
-	S3Conf   S3Config
+	GRPCAddr    string
+	DB          string
+	LogLevel    string
+	MetricsAddr string
+	S3Conf      S3Config
 }
 
 func Load(path string) (*AppConfig, error) {
 	_ = godotenv.Load(path)
 
 	cfg := &AppConfig{
-		GRPCAddr: envOr("GRPC_ADDR", ":50051"),
-		DB:       os.Getenv("DATABASE_URL"),
-		LogLevel: envOr("LOG_LEVEL", "info"),
+		GRPCAddr:    envOr("GRPC_ADDR", ":50051"),
+		DB:          os.Getenv("DATABASE_URL"),
+		LogLevel:    envOr("LOG_LEVEL", "info"),
+		MetricsAddr: envOr("METRICS_ADDR", ":9090"),
 		S3Conf: S3Config{
 			Endpoint:       envOr("S3_ENDPOINT", ""),
 			AccessKey:      envOr("S3_ACCESS_KEY", ""),

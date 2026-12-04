@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/radik-alt/auth_service/platform/requestid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -34,8 +35,8 @@ func TestRecovery(t *testing.T) {
 
 	lis := bufconn.Listen(1 << 20)
 	srv := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(UnaryServerRequestID, UnaryServerLogging, UnaryServerRecovery),
-		grpc.ChainStreamInterceptor(StreamServerRequestID, StreamServerLogging, StreamServerRecovery),
+		grpc.ChainUnaryInterceptor(UnaryServerRequestID, UnaryServerLogging, UnaryServerMetrics, UnaryServerRecovery),
+		grpc.ChainStreamInterceptor(StreamServerRequestID, StreamServerLogging, StreamServerMetrics, StreamServerRecovery),
 	)
 	healthpb.RegisterHealthServer(srv, panicServer{})
 	go func() { _ = srv.Serve(lis) }()
@@ -55,6 +56,10 @@ func TestRecovery(t *testing.T) {
 	client := healthpb.NewHealthClient(conn)
 	ctx := requestid.NewContext(context.Background(), "abc")
 
+	methods := map[string]string{
+		"unary":  healthpb.Health_Check_FullMethodName,
+		"stream": healthpb.Health_Watch_FullMethodName,
+	}
 	calls := map[string]func() error{
 		"unary": func() error {
 			_, err := client.Check(ctx, &healthpb.HealthCheckRequest{})
@@ -73,6 +78,8 @@ func TestRecovery(t *testing.T) {
 	for name, call := range calls {
 		t.Run(name, func(t *testing.T) {
 			buf.Reset()
+			counter := requestsTotal.WithLabelValues(methods[name], "Internal")
+			before := testutil.ToFloat64(counter)
 
 			err := call()
 			if status.Code(err) != codes.Internal {
@@ -82,6 +89,9 @@ func TestRecovery(t *testing.T) {
 				t.Errorf("panic text leaked to the client: %v", err)
 			}
 
+			if got := testutil.ToFloat64(counter) - before; got != 1 {
+				t.Errorf("panic counted %v times, want 1", got)
+			}
 			assertContains(t, buf.String(),
 				`"msg":"panic"`, `"panic":"secret details"`, `recovery_test.go`,
 				`"msg":"grpc request"`, `"code":"Internal"`, `"request_id":"abc"`)

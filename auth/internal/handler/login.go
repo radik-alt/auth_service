@@ -21,6 +21,7 @@ func (handler *authHandler) LogIn(
 	}
 
 	tokens, err := handler.service.LogIn(ctx, email, request.GetPassword())
+	loginsTotal.WithLabelValues(loginResult(err)).Inc()
 	if err != nil {
 		return nil, toStatusError(ctx, err)
 	}
