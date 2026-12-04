@@ -34,8 +34,8 @@ func TestRecovery(t *testing.T) {
 
 	lis := bufconn.Listen(1 << 20)
 	srv := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(UnaryServerLogging, UnaryServerRecovery),
-		grpc.ChainStreamInterceptor(StreamServerLogging, StreamServerRecovery),
+		grpc.ChainUnaryInterceptor(UnaryServerRequestID, UnaryServerLogging, UnaryServerRecovery),
+		grpc.ChainStreamInterceptor(StreamServerRequestID, StreamServerLogging, StreamServerRecovery),
 	)
 	healthpb.RegisterHealthServer(srv, panicServer{})
 	go func() { _ = srv.Serve(lis) }()

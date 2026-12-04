@@ -68,7 +68,7 @@ func main() {
 	}
 	defer authConn.Close()
 
-	handler := middleware.RequestID(middleware.Auth(client.NewAuthClient(authConn))(mux))
+	handler := middleware.RequestID(middleware.Logging(middleware.Auth(client.NewAuthClient(authConn))(mux)))
 
 	log.Printf("HTTP gateway started on %s", cfg.HTTPAddr)
 	if err := http.ListenAndServe(cfg.HTTPAddr, handler); err != nil {

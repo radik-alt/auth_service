@@ -64,10 +64,13 @@ func TestUnaryServerLogging(t *testing.T) {
 			buf := captureLogs(t)
 			var gotID string
 
-			_, err := UnaryServerLogging(incoming("abc"), nil, &grpc.UnaryServerInfo{FullMethod: "/svc/Do"},
-				func(ctx context.Context, _ any) (any, error) {
-					gotID = requestid.FromContext(ctx)
-					return nil, tt.err
+			info := &grpc.UnaryServerInfo{FullMethod: "/svc/Do"}
+			_, err := UnaryServerRequestID(incoming("abc"), nil, info,
+				func(ctx context.Context, req any) (any, error) {
+					return UnaryServerLogging(ctx, req, info, func(ctx context.Context, _ any) (any, error) {
+						gotID = requestid.FromContext(ctx)
+						return nil, tt.err
+					})
 				})
 
 			if err != tt.err {
@@ -86,10 +89,13 @@ func TestStreamServerLogging(t *testing.T) {
 	buf := captureLogs(t)
 	var gotID string
 
-	err := StreamServerLogging(nil, fakeStream{ctx: incoming("abc")}, &grpc.StreamServerInfo{FullMethod: "/svc/Up"},
-		func(_ any, ss grpc.ServerStream) error {
-			gotID = requestid.FromContext(ss.Context())
-			return nil
+	info := &grpc.StreamServerInfo{FullMethod: "/svc/Up"}
+	err := StreamServerRequestID(nil, fakeStream{ctx: incoming("abc")}, info,
+		func(srv any, ss grpc.ServerStream) error {
+			return StreamServerLogging(srv, ss, info, func(_ any, ss grpc.ServerStream) error {
+				gotID = requestid.FromContext(ss.Context())
+				return nil
+			})
 		})
 	if err != nil {
 		t.Fatal(err)

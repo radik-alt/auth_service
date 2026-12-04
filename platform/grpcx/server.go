@@ -12,12 +12,25 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+func UnaryServerRequestID(
+	ctx context.Context, req any,
+	_ *grpc.UnaryServerInfo, handler grpc.UnaryHandler,
+) (any, error) {
+	return handler(contextWithRequestID(ctx), req)
+}
+
+func StreamServerRequestID(
+	srv any, ss grpc.ServerStream,
+	_ *grpc.StreamServerInfo, handler grpc.StreamHandler,
+) error {
+	return handler(srv, serverStream{ServerStream: ss, ctx: contextWithRequestID(ss.Context())})
+}
+
 func UnaryServerLogging(
 	ctx context.Context, req any,
 	info *grpc.UnaryServerInfo, handler grpc.UnaryHandler,
 ) (any, error) {
 	start := time.Now()
-	ctx = contextWithRequestID(ctx)
 
 	resp, err := handler(ctx, req)
 
@@ -30,11 +43,10 @@ func StreamServerLogging(
 	info *grpc.StreamServerInfo, handler grpc.StreamHandler,
 ) error {
 	start := time.Now()
-	ctx := contextWithRequestID(ss.Context())
 
-	err := handler(srv, serverStream{ServerStream: ss, ctx: ctx})
+	err := handler(srv, ss)
 
-	logCall(ctx, info.FullMethod, start, err)
+	logCall(ss.Context(), info.FullMethod, start, err)
 	return err
 }
 

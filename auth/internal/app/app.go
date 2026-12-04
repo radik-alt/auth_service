@@ -42,7 +42,11 @@ func NewApp(ctx context.Context, envPath string) (*App, error) {
 	}
 
 	a.grpcServer = grpc.NewServer(
-		grpc.ChainUnaryInterceptor(grpcx.UnaryServerLogging, grpcx.UnaryServerRecovery),
+		grpc.ChainUnaryInterceptor(
+			grpcx.UnaryServerRequestID,
+			grpcx.UnaryServerLogging,
+			grpcx.UnaryServerRecovery,
+		),
 	)
 	pb.RegisterAuthServiceServer(a.grpcServer, authHandler)
 	reflection.Register(a.grpcServer)
