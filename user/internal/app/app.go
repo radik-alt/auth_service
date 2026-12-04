@@ -42,8 +42,8 @@ func NewApp(ctx context.Context, envPath string) (*App, error) {
 	}
 
 	a.grpcServer = grpc.NewServer(
-		grpc.ChainUnaryInterceptor(grpcx.UnaryServerLogging),
-		grpc.ChainStreamInterceptor(grpcx.StreamServerLogging),
+		grpc.ChainUnaryInterceptor(grpcx.UnaryServerLogging, grpcx.UnaryServerRecovery),
+		grpc.ChainStreamInterceptor(grpcx.StreamServerLogging, grpcx.StreamServerRecovery),
 	)
 	userv1.RegisterUserServiceServer(a.grpcServer, userHandler)
 	reflection.Register(a.grpcServer)
