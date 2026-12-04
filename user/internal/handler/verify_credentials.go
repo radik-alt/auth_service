@@ -24,7 +24,7 @@ func (handler *userHandler) VerifyCredentials(
 
 	user, err := handler.userService.VerifyCredentials(ctx, email, request.GetPassword())
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return mapVerifyCredentialsToProto(user), nil

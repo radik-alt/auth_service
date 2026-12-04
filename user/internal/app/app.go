@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 
+	"github.com/radik-alt/auth_service/platform/grpcx"
 	"github.com/radik-alt/auth_service/platform/logger"
 	"github.com/radik-alt/auth_service/user/internal/config"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
@@ -40,7 +41,10 @@ func NewApp(ctx context.Context, envPath string) (*App, error) {
 		return nil, fmt.Errorf("init user handler: %w", err)
 	}
 
-	a.grpcServer = grpc.NewServer()
+	a.grpcServer = grpc.NewServer(
+		grpc.ChainUnaryInterceptor(grpcx.UnaryServerLogging),
+		grpc.ChainStreamInterceptor(grpcx.StreamServerLogging),
+	)
 	userv1.RegisterUserServiceServer(a.grpcServer, userHandler)
 	reflection.Register(a.grpcServer)
 

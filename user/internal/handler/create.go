@@ -20,7 +20,7 @@ func (handler *userHandler) CreateUser(
 
 	user, err := handler.userService.CreateUser(ctx, *input)
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return mapUserToProto(user), nil

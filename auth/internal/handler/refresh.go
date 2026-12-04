@@ -17,7 +17,7 @@ func (handler *authHandler) RefreshToken(
 
 	token, err := handler.service.RefreshToken(ctx, req.RefreshToken)
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return convertor.MapAuthTokensToProto(token), nil

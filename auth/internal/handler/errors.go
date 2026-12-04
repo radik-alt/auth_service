@@ -1,15 +1,16 @@
 package handler
 
 import (
+	"context"
 	"errors"
-	"log"
+	"log/slog"
 
 	"github.com/radik-alt/auth_service/auth/internal/service"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func toStatusError(err error) error {
+func toStatusError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, service.ErrInvalidToken):
 		return status.Error(codes.Unauthenticated, "invalid or expired token")
@@ -18,11 +19,11 @@ func toStatusError(err error) error {
 	case errors.Is(err, service.ErrUserBlocked):
 		return status.Error(codes.PermissionDenied, "user is blocked")
 	case errors.Is(err, service.ErrUserServiceUnavailable):
-		log.Printf("login: %v", err)
+		slog.ErrorContext(ctx, "user service unavailable", "error", err)
 		return status.Error(codes.Unavailable, "service temporarily unavailable")
 	}
 
-	log.Printf("internal error: %v", err)
+	slog.ErrorContext(ctx, "internal error", "error", err)
 	return status.Error(codes.Internal, "internal error")
 }
 

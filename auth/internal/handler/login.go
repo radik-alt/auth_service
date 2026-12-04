@@ -22,7 +22,7 @@ func (handler *authHandler) LogIn(
 
 	tokens, err := handler.service.LogIn(ctx, email, request.GetPassword())
 	if err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return convertor.MapAuthTokensToProto(tokens), nil

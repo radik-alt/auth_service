@@ -10,6 +10,7 @@ import (
 
 	"github.com/radik-alt/auth_service/auth/internal/config"
 	pb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
+	"github.com/radik-alt/auth_service/platform/grpcx"
 	"github.com/radik-alt/auth_service/platform/logger"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -40,7 +41,9 @@ func NewApp(ctx context.Context, envPath string) (*App, error) {
 		return nil, fmt.Errorf("init auth handler: %w", err)
 	}
 
-	a.grpcServer = grpc.NewServer()
+	a.grpcServer = grpc.NewServer(
+		grpc.ChainUnaryInterceptor(grpcx.UnaryServerLogging),
+	)
 	pb.RegisterAuthServiceServer(a.grpcServer, authHandler)
 	reflection.Register(a.grpcServer)
 

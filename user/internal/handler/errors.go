@@ -1,15 +1,16 @@
 package handler
 
 import (
+	"context"
 	"errors"
-	"log"
+	"log/slog"
 
 	"github.com/radik-alt/auth_service/user/internal/model"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-func toStatusError(err error) error {
+func toStatusError(ctx context.Context, err error) error {
 	switch {
 	case errors.Is(err, model.ErrUserNotFound):
 		return status.Error(codes.NotFound, err.Error())
@@ -32,7 +33,7 @@ func toStatusError(err error) error {
 		return st.Err()
 	}
 
-	log.Printf("internal error: %v", err)
+	slog.ErrorContext(ctx, "internal error", "error", err)
 	return status.Error(codes.Internal, "internal error")
 }
 

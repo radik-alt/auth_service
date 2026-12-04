@@ -14,5 +14,5 @@ func New(w io.Writer, service, level string) (*slog.Logger, error) {
 
 	handler := slog.NewJSONHandler(w, &slog.HandlerOptions{Level: lvl})
 
-	return slog.New(handler).With("service", service), nil
+	return slog.New(contextHandler{handler}).With("service", service), nil
 }

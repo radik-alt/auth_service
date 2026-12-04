@@ -13,6 +13,7 @@ import (
 	"github.com/radik-alt/auth_service/gateway/internal/config"
 	"github.com/radik-alt/auth_service/gateway/internal/middleware"
 	"github.com/radik-alt/auth_service/gateway/internal/upload"
+	"github.com/radik-alt/auth_service/platform/grpcx"
 	"github.com/radik-alt/auth_service/platform/logger"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 	"google.golang.org/grpc"
@@ -38,7 +39,11 @@ func main() {
 		runtime.WithMetadata(middleware.UserIDMetadata),
 	)
 
-	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}
+	opts := []grpc.DialOption{
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithChainUnaryInterceptor(grpcx.UnaryClientRequestID),
+		grpc.WithChainStreamInterceptor(grpcx.StreamClientRequestID),
+	}
 	if err := authpb.RegisterAuthServiceHandlerFromEndpoint(ctx, mux, cfg.AuthGRPCAddr, opts); err != nil {
 		log.Fatalf("register auth gateway: %v", err)
 	}
@@ -63,7 +68,7 @@ func main() {
 	}
 	defer authConn.Close()
 
-	handler := middleware.Auth(client.NewAuthClient(authConn))(mux)
+	handler := middleware.RequestID(middleware.Auth(client.NewAuthClient(authConn))(mux))
 
 	log.Printf("HTTP gateway started on %s", cfg.HTTPAddr)
 	if err := http.ListenAndServe(cfg.HTTPAddr, handler); err != nil {

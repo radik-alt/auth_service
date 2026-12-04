@@ -15,7 +15,7 @@ func (handler *authHandler) Logout(
 	}
 
 	if err := handler.service.Logout(ctx, req.AccessToken, req.RefreshToken); err != nil {
-		return nil, toStatusError(err)
+		return nil, toStatusError(ctx, err)
 	}
 
 	return &pb.LogoutResponse{}, nil
