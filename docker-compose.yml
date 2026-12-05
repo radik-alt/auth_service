@@ -141,6 +141,42 @@ services:
     restart: unless-stopped
 
 
+  loki-init:
+    image: busybox:1.37
+    command: [ "chown", "-R", "10001:10001", "/data" ]
+    volumes:
+      - loki-data:/data
+
+  loki:
+    image: grafana/loki:3.6.0
+    command: [ "-config.file=/etc/loki/config.yml" ]
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/config.yml:ro
+      - loki-data:/data
+    depends_on:
+      loki-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.12.0
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.10.2
+    command: [ "--path.rootfs=/host" ]
+    pid: host
+    volumes:
+      - /:/host:ro
+    restart: unless-stopped
+
+
 volumes:
   redis-data:
   postgres-data:
@@ -148,3 +184,5 @@ volumes:
   garage1-data:
   prometheus-data:
   grafana-data:
+  loki-data:
+  alloy-data:
