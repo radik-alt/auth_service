@@ -19,6 +19,7 @@ type Config struct {
 	AccessTTL    time.Duration
 	RefreshTTL   time.Duration
 	LogLevel     string
+	MetricsAddr  string
 }
 
 // Option — функция, модифицирующая уже собранный Config
@@ -81,6 +82,7 @@ func Load(path string, opts ...Option) (*Config, error) {
 		AccessTTL:    accessTTL,
 		RefreshTTL:   refreshTTL,
 		LogLevel:     envOr("LOG_LEVEL", "info"),
+		MetricsAddr:  envOr("METRICS_ADDR", ":9090"),
 	}
 
 	for _, opt := range opts {

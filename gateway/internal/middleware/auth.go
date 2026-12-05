@@ -73,6 +73,8 @@ func Auth(validator TokenValidator) func(http.Handler) http.Handler {
 
 func isPublic(r *http.Request) bool {
 	switch {
+	case r.Method == http.MethodGet && r.URL.Path == "/healthz":
+		return true
 	case r.Method == http.MethodPost && r.URL.Path == "/api/v1/users":
 		return true
 	case strings.HasPrefix(r.URL.Path, "/api/v1/auth/"):
