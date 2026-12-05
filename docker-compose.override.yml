@@ -22,3 +22,7 @@ services:
   user:
     ports:
       - "127.0.0.1:50052:50051"
+
+  prometheus:
+    ports:
+      - "127.0.0.1:9090:9090"
