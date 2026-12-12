@@ -1,8 +1,9 @@
 package user
 
 import (
-	"github.com/radik-alt/auth_service/user/internal/service"
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/radik-alt/auth_service/user/internal/service"
 )
 
 type userService struct {

@@ -1,8 +1,9 @@
 package handler
 
 import (
-	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 	"google.golang.org/grpc"
+
+	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 )
 
 func (handler *userHandler) UploadAvatar(

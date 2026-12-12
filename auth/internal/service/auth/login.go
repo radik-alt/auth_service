@@ -28,7 +28,7 @@ func mapClientError(err error) error {
 		return service.ErrUserBlocked
 	case errors.Is(err, client.ErrUnavailable):
 		// исходную ошибку сохраняем для лога
-		return fmt.Errorf("%w: %v", service.ErrUserServiceUnavailable, err)
+		return fmt.Errorf("%w: %w", service.ErrUserServiceUnavailable, err)
 	default:
 		return err
 	}

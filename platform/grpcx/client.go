@@ -3,9 +3,10 @@ package grpcx
 import (
 	"context"
 
-	"github.com/radik-alt/auth_service/platform/requestid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
+
+	"github.com/radik-alt/auth_service/platform/requestid"
 )
 
 const requestIDKey = "x-request-id"

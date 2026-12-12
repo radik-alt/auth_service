@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/radik-alt/auth_service/auth/internal/repository"
 	"github.com/redis/go-redis/v9"
+
+	"github.com/radik-alt/auth_service/auth/internal/repository"
 )
 
 const blacklistKeyPrefix = "access_blacklist:"

@@ -7,11 +7,12 @@ import (
 	"net/http"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
-	"github.com/radik-alt/auth_service/gateway/internal/middleware"
-	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+
+	"github.com/radik-alt/auth_service/gateway/internal/middleware"
+	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 )
 
 const (

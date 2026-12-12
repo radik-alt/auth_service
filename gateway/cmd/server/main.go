@@ -12,6 +12,9 @@ import (
 	"time"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
 	authpb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
 	"github.com/radik-alt/auth_service/gateway/internal/client"
 	"github.com/radik-alt/auth_service/gateway/internal/config"
@@ -21,8 +24,6 @@ import (
 	"github.com/radik-alt/auth_service/platform/logger"
 	"github.com/radik-alt/auth_service/platform/ops"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 const shutdownTimeout = 10 * time.Second
@@ -57,13 +58,21 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("auth grpc client: %w", err)
 	}
-	defer authConn.Close()
+	defer func() {
+		if err := authConn.Close(); err != nil {
+			slog.Error("close grpc connection", "error", err)
+		}
+	}()
 
 	userConn, err := grpc.NewClient(cfg.UserGRPCAddr, opts...)
 	if err != nil {
 		return fmt.Errorf("user grpc client: %w", err)
 	}
-	defer userConn.Close()
+	defer func() {
+		if err := userConn.Close(); err != nil {
+			slog.Error("close grpc connection", "error", err)
+		}
+	}()
 
 	mux, err := newMux(ctx, authConn, userConn)
 	if err != nil {
@@ -121,7 +130,11 @@ func serve(ctx context.Context, cfg *config.AppConfig, handler http.Handler) err
 		IdleTimeout:       2 * time.Minute,
 	}
 	opsServer := ops.NewServer(cfg.MetricsAddr)
-	defer opsServer.Close()
+	defer func() {
+		if err := opsServer.Close(); err != nil {
+			slog.Error("close ops server", "error", err)
+		}
+	}()
 
 	errCh := make(chan error, 2)
 	go func() { errCh <- fmt.Errorf("http server: %w", server.ListenAndServe()) }()

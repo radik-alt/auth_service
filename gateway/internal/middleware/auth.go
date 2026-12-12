@@ -9,8 +9,9 @@ import (
 	"path"
 	"strings"
 
-	"github.com/radik-alt/auth_service/gateway/internal/client"
 	"google.golang.org/grpc/codes"
+
+	"github.com/radik-alt/auth_service/gateway/internal/client"
 )
 
 // TokenValidator — проверка access-токена (реализует client.AuthClient).

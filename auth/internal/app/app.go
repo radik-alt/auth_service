@@ -9,13 +9,14 @@ import (
 	"net/http"
 	"os"
 
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
+
 	"github.com/radik-alt/auth_service/auth/internal/config"
 	pb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
 	"github.com/radik-alt/auth_service/platform/grpcx"
 	"github.com/radik-alt/auth_service/platform/logger"
 	"github.com/radik-alt/auth_service/platform/ops"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/reflection"
 )
 
 type App struct {
