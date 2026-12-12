@@ -5,11 +5,12 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/radik-alt/auth_service/platform/requestid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+
+	"github.com/radik-alt/auth_service/platform/requestid"
 )
 
 func UnaryServerRequestID(

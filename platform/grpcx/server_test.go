@@ -3,16 +3,18 @@ package grpcx
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
 	"strings"
 	"testing"
 
-	"github.com/radik-alt/auth_service/platform/logger"
-	"github.com/radik-alt/auth_service/platform/requestid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+
+	"github.com/radik-alt/auth_service/platform/logger"
+	"github.com/radik-alt/auth_service/platform/requestid"
 )
 
 type fakeStream struct {
@@ -73,7 +75,7 @@ func TestUnaryServerLogging(t *testing.T) {
 					})
 				})
 
-			if err != tt.err {
+			if !errors.Is(err, tt.err) {
 				t.Errorf("error changed: got %v, want %v", err, tt.err)
 			}
 			if gotID != "abc" {

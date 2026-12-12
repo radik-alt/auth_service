@@ -9,13 +9,14 @@ import (
 	"net/http"
 	"os"
 
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
+
 	"github.com/radik-alt/auth_service/platform/grpcx"
 	"github.com/radik-alt/auth_service/platform/logger"
 	"github.com/radik-alt/auth_service/platform/ops"
 	"github.com/radik-alt/auth_service/user/internal/config"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/reflection"
 )
 
 type App struct {
@@ -40,7 +41,7 @@ func NewApp(ctx context.Context, envPath string) (*App, error) {
 
 	userHandler, err := a.provider.UserHandler(ctx)
 	if err != nil {
-		a.provider.Close()
+		_ = a.provider.Close()
 		return nil, fmt.Errorf("init user handler: %w", err)
 	}
 

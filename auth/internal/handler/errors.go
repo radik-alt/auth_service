@@ -5,9 +5,10 @@ import (
 	"errors"
 	"log/slog"
 
-	"github.com/radik-alt/auth_service/auth/internal/service"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"github.com/radik-alt/auth_service/auth/internal/service"
 )
 
 func toStatusError(ctx context.Context, err error) error {

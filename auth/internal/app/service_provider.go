@@ -5,6 +5,10 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
 	"github.com/radik-alt/auth_service/auth/internal/client"
 	userclient "github.com/radik-alt/auth_service/auth/internal/client/user"
 	"github.com/radik-alt/auth_service/auth/internal/config"
@@ -15,9 +19,6 @@ import (
 	"github.com/radik-alt/auth_service/auth/internal/service/auth"
 	pb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
 	"github.com/radik-alt/auth_service/platform/grpcx"
-	"github.com/redis/go-redis/v9"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 type serviceProvider struct {

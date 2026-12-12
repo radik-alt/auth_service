@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/radik-alt/auth_service/user/internal/model"
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/radik-alt/auth_service/user/internal/model"
 )
 
 func (service *userService) CreateUser(ctx context.Context, input model.CreateUserInput) (*model.User, error) {

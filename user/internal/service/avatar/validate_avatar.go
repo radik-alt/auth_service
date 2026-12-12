@@ -9,8 +9,9 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/radik-alt/auth_service/user/internal/model"
 	_ "golang.org/x/image/webp"
+
+	"github.com/radik-alt/auth_service/user/internal/model"
 )
 
 const (

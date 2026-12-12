@@ -4,10 +4,11 @@ import (
 	"context"
 	"strings"
 
-	"github.com/radik-alt/auth_service/user/internal/model"
-	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"github.com/radik-alt/auth_service/user/internal/model"
+	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
 )
 
 func (handler *userHandler) UpdateUser(

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/radik-alt/auth_service/user/internal/config"
 	"github.com/radik-alt/auth_service/user/internal/handler"
 	"github.com/radik-alt/auth_service/user/internal/repository/postgres"
@@ -19,7 +20,6 @@ type serviceProvider struct {
 
 	pgPool        *pgxpool.Pool
 	userRepo      *postgres.UserRepo
-	avatarRepo    avatar.AvatarRepository
 	userService   service.UserService
 	avatarService service.AvatarService
 	userHandler   userv1.UserServiceServer

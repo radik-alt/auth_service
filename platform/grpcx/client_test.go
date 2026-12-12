@@ -5,9 +5,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/radik-alt/auth_service/platform/requestid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
+
+	"github.com/radik-alt/auth_service/platform/requestid"
 )
 
 // sentIDs возвращает id, которые ушли бы по сети.

@@ -6,10 +6,11 @@ import (
 	"fmt"
 	"time"
 
-	authpb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	authpb "github.com/radik-alt/auth_service/auth/pkg/auth/v1"
 )
 
 var (

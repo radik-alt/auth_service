@@ -1,19 +1,17 @@
 # syntax=docker/dockerfile:1
-# Собирается из корня репозитория (нужен go.work):
+# Собирается из корня репозитория (там go.mod):
 #   docker build -f gateway/Dockerfile -t gateway .
 
-FROM golang:1.25-alpine AS build
+FROM golang:1.27-alpine AS build
 WORKDIR /src
 
-# go.work требует, чтобы все модули из use(...) существовали, поэтому копируем все go.mod
-COPY go.work go.work.sum ./
-COPY auth/go.mod auth/go.sum ./auth/
-COPY gateway/go.mod ./gateway/
-COPY user/go.mod user/go.sum ./user/
-COPY platform/ ./platform/
+# Сначала только go.mod и go.sum: слой с зависимостями пересобирается, лишь когда они меняются
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
-# gateway импортирует auth/pkg через go.work, поэтому нужен и код auth
-COPY auth/ ./auth/
+COPY platform/ ./platform/
+# gateway импортирует сгенерированные клиенты auth и user
+COPY auth/pkg/ ./auth/pkg/
 COPY user/pkg/ ./user/pkg/
 COPY gateway/ ./gateway/
 

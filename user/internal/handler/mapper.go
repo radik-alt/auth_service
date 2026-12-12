@@ -1,9 +1,10 @@
 package handler
 
 import (
+	"google.golang.org/protobuf/types/known/timestamppb"
+
 	"github.com/radik-alt/auth_service/user/internal/model"
 	userv1 "github.com/radik-alt/auth_service/user/pkg/user/v1"
-	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func mapUserToProto(user *model.User) *userv1.User {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -25,7 +26,11 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("init app: %w", err)
 	}
-	defer app.Close()
+	defer func() {
+		if err := app.Close(); err != nil {
+			slog.Error("close app", "error", err)
+		}
+	}()
 
 	return app.Run(ctx)
 }

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
 	"github.com/radik-alt/auth_service/auth/internal/model"
 )
 
