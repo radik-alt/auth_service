@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [ main ]
+    tags: [ 'v*' ] # релиз: git tag v1.4.0 && git push origin v1.4.0
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -39,9 +40,18 @@ jobs:
       - name: govulncheck
         run: make vuln
 
+  # PR:            образ только собирается.
+  # push в main:   публикуется в GHCR как ghcr.io/radik-alt/auth_service/<service>:<sha>.
+  # тег v1.4.0:    публикуется ещё и как :v1.4.0 — это релиз, его и деплоим (этап 6).
   docker:
     name: docker (${{ matrix.service }})
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # пуш в GHCR встроенным GITHUB_TOKEN
+    env:
+      PUBLISH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+      IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.service }}
     strategy:
       fail-fast: false
       matrix:
@@ -51,10 +61,25 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
+      - name: login to GHCR
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ matrix.service }}/Dockerfile
-          push: false
+          push: ${{ env.PUBLISH == 'true' }}
+          # пустая строка (не тег) просто игнорируется
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ startsWith(github.ref, 'refs/tags/v') && format('{0}:{1}', env.IMAGE, github.ref_name) || '' }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}

@@ -1,0 +1,128 @@
+# Прод-надстройка над docker-compose.yml. Запуск на сервере:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# С явными -f файл docker-compose.override.yml НЕ подхватывается, поэтому
+# наружу открыт только proxy (80/443). Базы, gRPC и Grafana из интернета недоступны.
+#
+# Первый запуск на новом сервере: сначала scripts/init-certs.sh (получает сертификат).
+
+# Образы auth/user/gateway собирает CI; IMAGE_TAG в .env = тег релиза (v1.4.0).
+# build убран через !reset: на сервере ничего не компилируется, только pull.
+
+services:
+  auth:
+    build: !reset null
+    image: ${IMAGE_REGISTRY:-ghcr.io/radik-alt/auth_service}/auth:${IMAGE_TAG:?set IMAGE_TAG in .env}
+    deploy:
+      resources:
+        limits: { memory: 128M }
+
+  user:
+    build: !reset null
+    image: ${IMAGE_REGISTRY:-ghcr.io/radik-alt/auth_service}/user:${IMAGE_TAG:?set IMAGE_TAG in .env}
+    environment:
+      # Presigned-ссылки на аватарки должны открываться из интернета
+      S3_PUBLIC_ENDPOINT: "https://s3.${DOMAIN:?set DOMAIN in .env}"
+    deploy:
+      resources:
+        limits: { memory: 256M } # ресайз картинок
+
+  gateway:
+    build: !reset null
+    image: ${IMAGE_REGISTRY:-ghcr.io/radik-alt/auth_service}/gateway:${IMAGE_TAG:?set IMAGE_TAG in .env}
+    deploy:
+      resources:
+        limits: { memory: 128M }
+
+  # Единственная точка входа из интернета: TLS + маршрутизация по домену.
+  proxy:
+    image: nginx:1.30.9-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      # *.template при старте прогоняется через envsubst → /etc/nginx/conf.d/*.conf
+      - ./nginx/prod.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # раз в 6 часов перечитывает сертификаты (certbot мог их продлить)
+      - ./nginx/reload-loop.sh:/docker-entrypoint.d/99-reload-loop.sh:ro
+      - certbot-conf:/etc/letsencrypt:ro
+      - certbot-www:/var/www/certbot:ro
+    depends_on:
+      - gateway
+      - garage-lb
+    deploy:
+      resources:
+        limits: { memory: 64M }
+    restart: unless-stopped
+
+  # Продлевает сертификаты Let's Encrypt (живут 90 дней, продление за 30 дней до конца).
+  certbot:
+    image: certbot/certbot:v5.11.0
+    entrypoint: [ "/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done" ]
+    volumes:
+      - certbot-conf:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    deploy:
+      resources:
+        limits: { memory: 128M }
+    restart: unless-stopped
+
+  # Grafana только на localhost сервера: открывать через ssh-туннель
+  #   ssh -L 3000:localhost:3000 deploy@<сервер>
+  grafana:
+    ports:
+      - "127.0.0.1:3000:3000"
+    deploy:
+      resources:
+        limits: { memory: 256M }
+
+  # На Linux rslave работает: метрики диска хоста видны, даже если что-то смонтируют позже
+  node-exporter:
+    volumes:
+      - /:/host:ro,rslave
+    deploy:
+      resources:
+        limits: { memory: 64M }
+
+  postgres:
+    deploy:
+      resources:
+        limits: { memory: 512M }
+
+  redis:
+    deploy:
+      resources:
+        limits: { memory: 128M }
+
+  garage1:
+    deploy:
+      resources:
+        limits: { memory: 256M }
+
+  garage-lb:
+    deploy:
+      resources:
+        limits: { memory: 64M }
+
+  prometheus:
+    deploy:
+      resources:
+        limits: { memory: 512M }
+
+  loki:
+    deploy:
+      resources:
+        limits: { memory: 512M }
+
+  alloy:
+    deploy:
+      resources:
+        limits: { memory: 256M }
+
+volumes:
+  certbot-conf:
+  certbot-www:

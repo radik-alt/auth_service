@@ -1,0 +1,103 @@
+# Внешний nginx (сервис proxy в docker-compose.prod.yml).
+# Это шаблон: при старте контейнера ${DOMAIN} подставляется из окружения (envsubst).
+# Подставляются только заданные переменные окружения, поэтому nginx-переменные
+# вроде $host и $remote_addr остаются как есть.
+#
+#   api.${DOMAIN} → gateway:8080   (HTTP API)
+#   s3.${DOMAIN}  → garage-lb:3900 (presigned-ссылки на аватарки)
+
+server_tokens off; # не светим версию nginx в ответах
+
+upstream gateway {
+    server gateway:8080;
+    keepalive 16;
+}
+
+upstream garage {
+    server garage-lb:3900;
+    keepalive 16;
+}
+
+# --- Порт 80: проверка Let's Encrypt + редирект на https ---
+server {
+    listen 80;
+    server_name api.${DOMAIN} s3.${DOMAIN};
+
+    # certbot кладёт сюда проверочный файл, Let's Encrypt его скачивает по http
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# --- Запросы на чужие домены и голый IP (сканеры) — закрываем соединение ---
+server {
+    listen 80 default_server;
+    listen 443 ssl default_server;
+    ssl_reject_handshake on; # обрыв TLS без сертификата: не раскрываем наш домен
+    return 444;              # 444 = закрыть соединение без ответа
+}
+
+# --- Общие настройки TLS ---
+# Один сертификат на оба поддомена, имя = ${DOMAIN} (см. scripts/init-certs.sh)
+ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+ssl_protocols       TLSv1.2 TLSv1.3;
+ssl_session_cache   shared:SSL:10m;
+ssl_session_timeout 1d;
+ssl_session_tickets off;
+
+# --- API ---
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name api.${DOMAIN};
+
+    # браузер запоминает: на этот домен только по https
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    # аватарка до 6 МБ (gateway/internal/upload) + запас на multipart
+    client_max_body_size 7m;
+
+    location / {
+        proxy_pass http://gateway;
+
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";  # keepalive к upstream
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # чуть больше, чем WriteTimeout gateway (60s): пусть таймаут отдаёт он сам
+        proxy_read_timeout 65s;
+    }
+}
+
+# --- S3 (Garage) ---
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name s3.${DOMAIN};
+
+    client_max_body_size 0; # лимиты на размер проверяет сам S3/presigned-политика
+
+    location / {
+        proxy_pass http://garage;
+
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+
+        # ВАЖНО: Host входит в подпись S3 (SigV4) — отдаём ровно то, что прислал клиент
+        proxy_set_header Host            $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        # стримим, а не копим файлы в nginx
+        proxy_request_buffering off;
+        proxy_buffering off;
+    }
+}
